@@ -3,7 +3,7 @@ name: skeleton-topbar
 description: Generic shell with a top bar, a content area and a footer. Use for public sites and portals whose navigation fits in one horizontal bar.
 ---
 
-<!-- FILL: from blueprints/skeleton/SKELETON.template.md. Generic: names no brand. -->
+<!-- FILL: from blueprints/skeleton/SKELETON.template.md. Generic starter: names no brand. Copy this folder into design-systems/<ds>/skeletons/ or a portal's skeletons/, rename it, replace the [BRACKETED] items with the real ones. -->
 
 # Skeleton: topbar
 
@@ -46,7 +46,7 @@ Defined by the portal's `PRODUCT.md`. Pages never add or rename items.
 | `react-shadcn-tailwind` | `app-shell.tsx` → `@/components/layout/app-shell.tsx` | `<AppShell brand={…} nav={…} activeHref="/x">page</AppShell>` |
 | `html-tailwind` | `app-shell.html` (same classes as the React shell) | Copy the HTML as the page start, replace the `[BRACKETED]` placeholders, write inside `<main id="content">`, set `aria-current="page"` on the active item |
 
-Every harness also gets `shells/topbar.html`: the `html-tailwind` file built for the brand (brand slot filled, CSS compiled in, logo and fonts embedded). It works by itself, in any stack. A portal that reuses this generic shell still has `[BRACKETED]` navigation there (the build warns): give the portal its own skeleton with the real items.
+Every harness also gets `shells/topbar.html`: the `html-tailwind` file built for the brand (brand slot filled, CSS compiled in, logo and fonts embedded). It works by itself, in any stack. Until the `[BRACKETED]` items are replaced, the build warns.
 
 ## Accessibility
 

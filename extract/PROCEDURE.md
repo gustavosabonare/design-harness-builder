@@ -123,7 +123,7 @@ The LLM fills only what `check.mjs` lists, using `_extraction/interpretation.md`
   Refer to tokens by contract name, never by hex. Keep `DESIGN.md` around 80 lines (the build fails above 200 lines
   with the generated frontmatter).
 - The shell component for each stack in `portals/<portal>/skeletons/<portal>-shell/references/<stack>/`
-  (start from `core/skeletons/topbar/references/<stack>/` and apply the measured regions), with the real navigation
+  (start from `blueprints/skeleton/starters/topbar/references/<stack>/` and apply the measured regions), with the real navigation
   and footer items. Always include the `html-tailwind` shell, even when no harness uses that stack: the build turns it
   into the self-contained `shells/<id>.html` of every harness.
 - One reference per component guideline that names a `reference:` (`references/<stack>/<stem>.*`).

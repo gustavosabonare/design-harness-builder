@@ -11,7 +11,6 @@ Blueprints (the `*.template.*` files with `{{...}}` fields) live in `/blueprints
 | `token-contract.md` + `token-contract.json` | The rule every merged token set must follow |
 | `craft/*.md` | Copied as-is into every harness (already final content) |
 | `stacks/<stack>/` | Stack skill and token-to-code generator, shared by every design system (`react-shadcn-tailwind`, `html-tailwind`) |
-| `skeletons/<id>/` | Generic page shells (`topbar`, `sidebar-topbar`): SKELETON.md + `references/<stack>/` shell component |
 | `components/<id>/COMPONENT.md` | Baseline guidelines (`button`, `form`, `card`). A design system or portal guideline `extends` one; the build joins core → DS → portal into the `components` skill |
 | `templates/` | Page templates that truly work with any design system |
 | `output/AGENTS.template.md`, `output/bridges/*` | `dist/<id>/AGENTS.md` and one-line files for Claude Code, Cursor and Gemini CLI |

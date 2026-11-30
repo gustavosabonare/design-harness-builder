@@ -88,7 +88,7 @@ for (const h of harnesses) {
   const refDirs = [path.join(dsDir, 'references', h.stack), path.join(dsDir, 'portals', h.portal, 'references', h.stack)];
   const stems = new Set(refDirs.filter(fs.existsSync).flatMap((d) => fs.readdirSync(d).map((f) => f.replace(/\.[^.]+$/, ''))));
   for (const sk of h.skeletons || []) {
-    const dirs = [path.join(dsDir, 'portals', h.portal, 'skeletons', sk), path.join(dsDir, 'skeletons', sk), P('core', 'skeletons', sk)];
+    const dirs = [path.join(dsDir, 'portals', h.portal, 'skeletons', sk), path.join(dsDir, 'skeletons', sk)];
     const found = dirs.find((d) => fs.existsSync(path.join(d, 'SKELETON.md')));
     if (!found) { blockers.push(`${h.id}: skeleton "${sk}" not found`); continue; }
     const rd = path.join(found, 'references', h.stack);

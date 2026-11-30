@@ -5,7 +5,7 @@ description: {{WHEN_TO_USE_THIS_SKELETON_IN_ONE_SENTENCE}}
 
 <!-- MODEL: becomes a skeleton skill. A skeleton is the portal shell that frames every page:
      topbar, sidebar, footer and the content slot where page templates render.
-     Lives in core/skeletons/<id>/ (generic), design-systems/<ds>/skeletons/<id>/ or
+     Lives in design-systems/<ds>/skeletons/<id>/ or
      design-systems/<ds>/portals/<portal>/skeletons/<id>/ (most specific wins).
      Stack code goes in references/<stack>/ next to this file. references/html-tailwind/<id>.html is REQUIRED for
      every skeleton, whatever stacks the harnesses use: the build compiles it into dist/<id>/shells/<id>.html, a

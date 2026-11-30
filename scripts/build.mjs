@@ -51,10 +51,11 @@ const templateDirs = (harness.templates ?? []).map((t) => {
   if (!dir) fail(`template "${t}" not found in the portal, the design system or core/templates`);
   return [t, dir];
 });
-// skeletons (page shells): same lookup; the first one listed is the default for templates without "skeleton:"
+// skeletons (page shells): portal, then design system; the first one listed is the default for templates without "skeleton:"
 const skeletonDirs = (harness.skeletons ?? []).map((s) => {
-  const dir = lookup('skeletons', s).find((d) => fs.existsSync(path.join(d, 'SKELETON.md')));
-  if (!dir) fail(`skeleton "${s}" not found in the portal, the design system or core/skeletons`);
+  // portal, then design system only: a shell is always brand-specific (blueprints/skeleton/starters/ are starting points to copy)
+  const dir = lookup('skeletons', s).slice(0, 2).find((d) => fs.existsSync(path.join(d, 'SKELETON.md')));
+  if (!dir) fail(`skeleton "${s}" not found in the portal or the design system (start one from blueprints/skeleton/starters/)`);
   return [s, dir];
 });
 const defaultSkeleton = skeletonDirs[0]?.[0];

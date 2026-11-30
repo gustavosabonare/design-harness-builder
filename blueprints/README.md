@@ -25,7 +25,8 @@ forms that design systems, portals, stacks, skeletons, templates and harnesses a
 | `portal/tokens.template.json` | `.../portals/<portal>/tokens.json` (only overrides) |
 | `stack/STACK.template.md` | `core/stacks/<stack>/STACK.md` (stack usage skill) |
 | `page-template/TEMPLATE.template.md` | `TEMPLATE.md` in a portal, a design system or `core/templates/` |
-| `skeleton/SKELETON.template.md` | `SKELETON.md` of a page shell in a portal, a design system or `core/skeletons/` |
+| `skeleton/SKELETON.template.md` | `SKELETON.md` of a page shell in a portal or a design system |
+| `skeleton/starters/<id>/` | Filled, generic shells (`topbar`, `sidebar-topbar`) with React and HTML references: copy one into a portal or design system and replace the `[BRACKETED]` items |
 | `component/COMPONENT.template.md` | `components/<id>/COMPONENT.md` in core, a design system or a portal (stack-agnostic component guideline) |
 | `harness.template.json` | `design-systems/<ds>/harnesses/<id>.json` |
 | `ux/UX.template.md` | `ux/<topic>.md` in a design system or a portal (only the differences from the core topic) |

@@ -14,7 +14,6 @@ core/                 Shared by every design system. Names no brand.
   stacks/<stack>/     How to implement in one technology (STACK.md skill + generator.mjs):
                       react-shadcn-tailwind, html-tailwind (HTML + Tailwind CDN prototypes)
   components/<id>/    Baseline component guidelines (COMPONENT.md: button, form, card), stack-agnostic
-  skeletons/          Generic page shells (topbar, sidebar-topbar), each with React and HTML references
   templates/          Page templates that work with any design system (optional)
   output/             AGENTS.md template and tool bridges (Claude Code, Cursor, Gemini CLI)
 
@@ -55,7 +54,7 @@ The build merges three layers, from shared to specific: `core/` → `design-syst
 
 - **Tokens:** the portal's `tokens.json` is merged over the design system's (a token in the portal replaces the same token), then validated against the contract.
 - **DESIGN.md:** the design system's `DESIGN.md` plus a final "Portal rules" section built from the portal's `RULES.md`. On conflict, the portal rule wins.
-- **Skeletons:** the page shell (topbar, sidebar, footer and the content slot). Each skeleton in the harness is looked up in the portal, then the design system, then `core/skeletons/`, and becomes a `skeleton-<id>` skill with its shell component for the stack. The first one listed is the default; a template can pick another with `skeleton:` in its frontmatter. Templates only describe the content slot, so every generated page reuses the same navigation instead of inventing one.
+- **Skeletons:** the page shell (topbar, sidebar, footer and the content slot). Each skeleton in the harness is looked up in the portal, then the design system (a shell is always brand-specific; `blueprints/skeleton/starters/` has generic `topbar` and `sidebar-topbar` shells to copy from), and becomes a `skeleton-<id>` skill with its shell component for the stack. The first one listed is the default; a template can pick another with `skeleton:` in its frontmatter. Templates only describe the content slot, so every generated page reuses the same navigation instead of inventing one.
 - **Self-contained shells:** every skeleton also ships as `dist/<id>/shells/<skeleton>.html`, whatever the harness stack (React included): the skeleton's `html-tailwind` reference with the brand slot filled, the CSS compiled in (Tailwind preflight, the harness theme and component classes, the utilities the file uses, the design system's `stack-only` stylesheets), and the logo and self-hosted fonts embedded as data URIs. It opens and works by itself (web fonts from a font service are its only network request), so the shell is never redrawn: copy it, write the page inside `<main id="content">`. That is why every skeleton needs an `html-tailwind` reference; without one the build warns. It also warns when `[BRACKETED]` navigation or footer items are left. Compiling needs `tailwindcss` (`npm install` at the repo root, no other dependencies); without it the shell falls back to the Tailwind CDN and the build warns.
 - **Assets:** the portal's `assets.json` is merged over the design system's (logo per variant, fonts per family, icons as a whole). Files (logo, `.woff2`, icon SVGs) are copied to `dist/<id>/design/assets/`; self-hosted fonts become `design/fonts.css` (`@font-face`), web fonts become `<head>` tags. All of it goes to the `assets` skill, which the stacks and skeletons follow for the brand slot, fonts and icons (Lucide when nothing else is declared). `status: placeholder` (the default for an `approximate` brand) tells the AI the identity is a stand-in; `real` means licensed files for this project. The build warns when a font token's family has no declared source. Blueprint: `blueprints/design-system/assets.template.json`. Brand files live in `design-systems/<ds>/assets/`, which is never committed.
 - **Templates:** each template in the harness is looked up in the portal, then the design system, then `core/templates/`.
@@ -75,7 +74,7 @@ Fixed reading order for the AI: **PRODUCT → DESIGN (+ portal rules) → craft 
 mkdir -p design-systems/acme && cp blueprints/design-system/* design-systems/acme/   # drop ".template" and fill {{...}}
 # a new portal of a design system
 mkdir -p design-systems/acme/portals/tech && cp blueprints/portal/* design-systems/acme/portals/tech/
-# a portal skeleton (or start from core/skeletons/topbar or sidebar-topbar)
+# a portal skeleton (copy a starter from blueprints/skeleton/starters/topbar or sidebar-topbar)
 mkdir -p design-systems/acme/portals/tech/skeletons/tech-shell/references/{react-shadcn-tailwind,html-tailwind}   # html-tailwind is always required
 cp blueprints/skeleton/SKELETON.template.md design-systems/acme/portals/tech/skeletons/tech-shell/SKELETON.md
 # a new harness
