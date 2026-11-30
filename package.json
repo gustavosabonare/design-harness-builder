@@ -1,0 +1,12 @@
+{
+  "name": "design-harness-builder",
+  "private": true,
+  "type": "module",
+  "description": "Build tooling. scripts/build.mjs runs on plain Node 20+; tailwindcss (no dependencies of its own) compiles the self-contained skeleton shells.",
+  "scripts": {
+    "build": "node scripts/build.mjs"
+  },
+  "dependencies": {
+    "tailwindcss": "4.3.5"
+  }
+}

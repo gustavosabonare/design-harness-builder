@@ -54,6 +54,7 @@ export function buildAssets({ dsDir, portalDir, root, flat, brandStatus, stack }
 
   // ---------- logo ----------
   const logoRows = [];
+  const logoOut = {}; // variant -> { file (absolute) | url, alt }: for the self-contained shells
   for (const v of LOGO_VARIANTS) {
     const spec = a.logo[v];
     if (!spec) continue;
@@ -64,13 +65,15 @@ export function buildAssets({ dsDir, portalDir, root, flat, brandStatus, stack }
       if (!src) continue;
       where = `design/assets/logo/${path.basename(src)}`;
       files.push([where, src]);
-    } else if (spec.url) where = spec.url;
+      logoOut[v] = { file: src, alt: spec.alt ?? '' };
+    } else if (spec.url) { where = spec.url; logoOut[v] = { url: spec.url, alt: spec.alt ?? '' }; }
     else { errors.push(`assets.json: logo.${v} needs "file" or "url"`); continue; }
     logoRows.push(`| \`${v}\` | \`${where}\` | ${spec.alt ?? ''} | ${spec.use ?? ''} |`);
   }
 
   // ---------- fonts ----------
   const faces = [];
+  const faceFiles = []; // { family, file (absolute), format, weight, style }: for the self-contained shells
   const links = [];
   const google = [];
   const fontRows = [];
@@ -93,6 +96,7 @@ export function buildAssets({ dsDir, portalDir, root, flat, brandStatus, stack }
         if (!FONT_FORMATS[ext]) { errors.push(`font "${f.family}": unsupported file type .${ext} (woff2, woff, ttf, otf)`); continue; }
         const out = `design/assets/fonts/${path.basename(src)}`;
         files.push([out, src]);
+        faceFiles.push({ family: f.family, file: src, format: FONT_FORMATS[ext], weight: face.weight ?? 400, style: face.style ?? 'normal' });
         faces.push(`@font-face {\n  font-family: "${f.family}";\n  src: url("assets/fonts/${path.basename(src)}") format("${FONT_FORMATS[ext]}");\n  font-weight: ${face.weight ?? 400};\n  font-style: ${face.style ?? 'normal'};\n  font-display: swap;\n}`);
         got.push(`${face.weight ?? 400}${face.style === 'italic' ? 'i' : ''}`);
       }
@@ -178,6 +182,7 @@ Sources: ${sources.length ? sources.map((s) => `\`${s}\``).join(', ') : 'none (d
 
   return {
     texts, files, errors, warnings,
+    shell: { logo: logoOut, fontLinks: links, fontFaces: faceFiles },
     summary: { status: a.status, logo: Object.keys(a.logo), fonts: a.fonts.map((f) => `${f.family} (${f.source})`), icons: ic.library ?? 'lucide', fonts_css: faces.length > 0 },
   };
 }

@@ -93,6 +93,9 @@ for (const h of harnesses) {
     if (!found) { blockers.push(`${h.id}: skeleton "${sk}" not found`); continue; }
     const rd = path.join(found, 'references', h.stack);
     if (!fs.existsSync(rd) || !fs.readdirSync(rd).length) blockers.push(`${h.id}: skeleton "${sk}" has no shell component in ${path.relative(ROOT, rd)}/`);
+    // every skeleton also needs the HTML shell: the build turns it into the self-contained shells/<id>.html
+    const hd = path.join(found, 'references', 'html-tailwind');
+    if (h.stack !== 'html-tailwind' && !(fs.existsSync(hd) && fs.readdirSync(hd).some((f) => f.endsWith('.html')))) notes.push(`${h.id}: skeleton "${sk}" has no html-tailwind shell in ${path.relative(ROOT, hd)}/, so the build cannot produce shells/${sk}.html (it warns; --strict fails)`);
   }
   const comps = files.filter((f) => f.endsWith(`${path.sep}COMPONENT.md`));
   for (const c of comps) {

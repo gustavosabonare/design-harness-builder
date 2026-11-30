@@ -46,6 +46,8 @@ Defined by the portal's `PRODUCT.md`: groups with a label and items with an icon
 | `react-shadcn-tailwind` | `app-shell.tsx` → `@/components/layout/app-shell.tsx` | `<AppShell brand={…} nav={…} activeHref="/x" breadcrumb={…} actions={…}>page</AppShell>` |
 | `html-tailwind` | `app-shell.html` (same classes as the React shell) | Copy the HTML as the page start, replace the `[BRACKETED]` placeholders, write inside `<main id="content">`, set `aria-current="page"`, fill the breadcrumb and actions. The script handles collapse, `Ctrl/Cmd + B` and the mobile panel |
 
+Every harness also gets `shells/sidebar-topbar.html`: the `html-tailwind` file built for the brand (brand slot filled, CSS compiled in, logo and fonts embedded). It works by itself, in any stack. A portal that reuses this generic shell still has `[BRACKETED]` navigation there (the build warns): give the portal its own skeleton with the real items.
+
 ## Accessibility
 
 - Landmarks: `nav aria-label="Main"` (sidebar), `header` (top bar), `main id="content"`.
