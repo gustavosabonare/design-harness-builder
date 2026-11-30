@@ -40,7 +40,7 @@ for (const id of ids) {
     fs.writeFileSync(f, JSON.stringify(d, null, 2));
     run('map.mjs', ds);
   }
-  run('scaffold.mjs', ds, '--stacks=react-shadcn-tailwind,html-css');
+  run('scaffold.mjs', ds, '--stacks=react-shadcn-tailwind,html-tailwind');
   const check = run('check.mjs', ds);
   const tokens = flat(JSON.parse(fs.readFileSync(path.join(tmp, 'design-systems', ds, 'tokens.json'), 'utf8')));
   if (opt.print) console.log(`--- ${id}\n${JSON.stringify(tokens, null, 1)}`);

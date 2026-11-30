@@ -11,7 +11,7 @@ core/                 Shared by every design system. Names no brand.
   craft/              Universal quality, anti-AI-slop and accessibility rules (+ review skill)
   ux/                 Universal UX rules, one file per topic (forms, states, navigation, data...) -> `ux` skill
   stacks/<stack>/     How to implement in one technology (STACK.md skill + generator.mjs):
-                      react-shadcn-tailwind, html-css (plain HTML prototypes)
+                      react-shadcn-tailwind, html-tailwind (HTML + Tailwind CDN prototypes)
   components/<id>/    Baseline component guidelines (COMPONENT.md: button, form, card), stack-agnostic
   skeletons/          Generic page shells (topbar, sidebar-topbar), each with React and HTML references
   templates/          Page templates that work with any design system (optional)
@@ -90,7 +90,7 @@ node extract/capture.mjs acme      # Playwright; or paste extract/capture.js in 
 node extract/analyze.mjs acme      # facts -> _extraction/analysis.md
 node extract/map.mjs acme          # token contract draft + decisions.json
 #   step 5: the LLM answers decisions.json (extract/INTERPRET.md), then map.mjs again
-node extract/scaffold.mjs acme --stacks=react-shadcn-tailwind,html-css
+node extract/scaffold.mjs acme --stacks=react-shadcn-tailwind,html-tailwind
 node extract/check.mjs acme        # what is still missing before the build
 ```
 
@@ -102,15 +102,15 @@ A design system (and each portal) is written once; stacks are a separate axis. A
 
 Keep the references of each stack **structurally identical** (same regions, same items, same names) so a prototype in one stack looks like the product in another. Example: a `store-shell.tsx` and a `store-shell.html` render the same shell.
 
-Typical use: the product is built in a framework, but quick vibe-code prototypes use `html-css`, which needs no build step and still uses the real tokens and the standard header and footer.
+Typical use: the product is built in a framework, but quick vibe-code prototypes use `html-tailwind`: plain `.html` files with Tailwind CSS v4 from a CDN (no build step), the real tokens mapped to the same Tailwind theme as `react-shadcn-tailwind` (`bg-primary`, `rounded-card`, `type-heading`, same spacing and breakpoints) and the standard header and footer. A prototype's layout classes paste into React unchanged; component classes (`btn`, `input`, `chip`...) map 1:1 to shadcn/ui components. It is for prototypes, not production.
 
 ### Plugging in a Material UI design system (e.g. "topperson")
 
 1. `core/stacks/react-mui/`: `STACK.md` (closed MUI component list, `sx`/`styled` rules) and `generator.mjs` that turns the contract tokens into `design/theme.ts` (`createTheme` palette, typography, shape, spacing).
 2. `design-systems/topperson/`: DESIGN.md + tokens.json in contract names, as usual.
-3. References per stack: `references/react-mui/*.tsx` and `references/html-css/*.html` (+ `.css`) for the key components, with the same structure.
-4. Skeleton: `portals/<portal>/skeletons/<shell>/` with `SKELETON.md` and `references/react-mui/app-header.tsx` + `references/html-css/<shell>.html`.
-5. Two harnesses: `topperson-<portal>-mui.json` (stack `react-mui`) for product code and `topperson-<portal>-html.json` (stack `html-css`) for prototypes.
+3. References per stack: `references/react-mui/*.tsx` and `references/html-tailwind/*.html` for the key components, with the same structure.
+4. Skeleton: `portals/<portal>/skeletons/<shell>/` with `SKELETON.md` and `references/react-mui/app-header.tsx` + `references/html-tailwind/<shell>.html`.
+5. Two harnesses: `topperson-<portal>-mui.json` (stack `react-mui`) for product code and `topperson-<portal>-html.json` (stack `html-tailwind`) for prototypes.
 
 ## Design systems
 

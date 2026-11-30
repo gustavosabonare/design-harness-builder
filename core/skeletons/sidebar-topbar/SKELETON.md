@@ -40,7 +40,7 @@ Defined by the portal's `PRODUCT.md`: groups with a label and items with an icon
 | Stack | Shell | How the page uses it |
 |---|---|---|
 | `react-shadcn-tailwind` | `app-shell.tsx` → `@/components/layout/app-shell.tsx` | `<AppShell brand={…} nav={…} activeHref="/x" breadcrumb={…} actions={…}>page</AppShell>` |
-| `html-css` | `app-shell.html` + `app-shell.css` → `styles/app-shell.css` | Copy the HTML as the page start, replace the `[BRACKETED]` placeholders, write inside `<main id="content">`, set `aria-current="page"`, fill the breadcrumb and actions. The script handles collapse, `Ctrl/Cmd + B` and the mobile panel |
+| `html-tailwind` | `app-shell.html` (same classes as the React shell) | Copy the HTML as the page start, replace the `[BRACKETED]` placeholders, write inside `<main id="content">`, set `aria-current="page"`, fill the breadcrumb and actions. The script handles collapse, `Ctrl/Cmd + B` and the mobile panel |
 
 ## Accessibility
 

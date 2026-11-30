@@ -95,7 +95,7 @@ A person can do this step instead: every decision is a multiple choice with a de
 ## 6. Scaffold
 
 ```bash
-node extract/scaffold.mjs acme --stacks=react-shadcn-tailwind,html-css
+node extract/scaffold.mjs acme --stacks=react-shadcn-tailwind,html-tailwind
 ```
 
 Writes `tokens.json`, `ASSUMPTIONS.md`, `DESIGN.md`, `components/{button,card,form}/COMPONENT.md` (measured anatomy

@@ -1,0 +1,83 @@
+<!doctype html>
+<!-- html-tailwind stack reference for the generic "topbar" skeleton.
+     Same regions AND the same classes as references/react-shadcn-tailwind/app-shell.tsx: top bar, content slot, footer.
+     Copy this file as the start of every page and write the page ONLY inside <main id="content">.
+     Replace the [BRACKETED] placeholders with the portal's brand and the navigation from PRODUCT.md.
+     Per page: set aria-current="page" on the active item (both navs). -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>[Page title] | [Portal name]</title>
+  <script src="design/tailwind-theme.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="flex min-h-svh flex-col">
+  <a href="#content" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-background focus:px-4 focus:py-2">Skip to content</a>
+
+  <header class="sticky top-0 z-40 border-b border-border bg-background">
+    <div class="mx-auto flex h-16 max-w-page items-center gap-4 px-6 lg:px-gutter">
+      <a class="type-heading shrink-0 no-underline" href="/">[BRAND]</a>
+
+      <nav aria-label="Main" class="hidden flex-1 justify-center gap-6 lg:flex">
+        <a class="type-subheading no-underline hover:text-muted-foreground aria-[current=page]:underline aria-[current=page]:underline-offset-8" href="/[section-1]" aria-current="page">[Section 1]</a>
+        <a class="type-subheading no-underline hover:text-muted-foreground aria-[current=page]:underline aria-[current=page]:underline-offset-8" href="/[section-2]">[Section 2]</a>
+        <a class="type-subheading no-underline hover:text-muted-foreground aria-[current=page]:underline aria-[current=page]:underline-offset-8" href="/[section-3]">[Section 3]</a>
+      </nav>
+
+      <div class="ml-auto flex items-center gap-2">
+        <!-- Actions from the portal spec (search, account...). Icon buttons always have aria-label. -->
+        <button type="button" class="btn btn-ghost btn-icon" aria-label="Account">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
+        </button>
+        <button type="button" class="btn btn-ghost btn-icon lg:hidden" aria-label="Open menu" aria-haspopup="dialog" data-open="app-menu">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <dialog class="sheet" id="app-menu" aria-label="Menu">
+    <form method="dialog" class="flex justify-end">
+      <button class="btn btn-ghost btn-icon" aria-label="Close menu">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </form>
+    <nav aria-label="Main" class="mt-4 flex flex-col gap-4">
+      <a class="type-heading no-underline aria-[current=page]:underline" href="/[section-1]" aria-current="page">[Section 1]</a>
+      <a class="type-heading no-underline aria-[current=page]:underline" href="/[section-2]">[Section 2]</a>
+      <a class="type-heading no-underline aria-[current=page]:underline" href="/[section-3]">[Section 3]</a>
+    </nav>
+  </dialog>
+
+  <main id="content" class="flex-1">
+    <!-- THE PAGE GOES HERE (template regions only) -->
+  </main>
+
+  <footer class="border-t border-border py-12">
+    <div class="mx-auto max-w-page px-6 lg:px-gutter">
+      <div class="grid gap-8 md:grid-cols-2 lg:grid-cols-4">
+        <div class="grid content-start gap-3">
+          <h2 class="type-subheading">[Column title]</h2>
+          <a class="type-body text-muted-foreground no-underline hover:text-foreground" href="/[link]">[Link]</a>
+          <a class="type-body text-muted-foreground no-underline hover:text-foreground" href="/[link]">[Link]</a>
+        </div>
+        <div class="grid content-start gap-3">
+          <h2 class="type-subheading">[Column title]</h2>
+          <a class="type-body text-muted-foreground no-underline hover:text-foreground" href="/[link]">[Link]</a>
+          <a class="type-body text-muted-foreground no-underline hover:text-foreground" href="/[link]">[Link]</a>
+        </div>
+      </div>
+      <hr class="separator my-8">
+      <p class="type-caption text-muted-foreground">[Legal line]</p>
+    </div>
+  </footer>
+
+  <script>
+    // Opens dialogs from buttons with data-open="<dialog id>". Esc and the close button return focus natively.
+    document.querySelectorAll("[data-open]").forEach((b) =>
+      b.addEventListener("click", () => document.getElementById(b.dataset.open).showModal())
+    );
+  </script>
+</body>
+</html>

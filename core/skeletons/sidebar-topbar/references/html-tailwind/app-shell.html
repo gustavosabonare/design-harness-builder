@@ -1,0 +1,118 @@
+<!doctype html>
+<!-- html-tailwind stack reference for the generic "sidebar-topbar" skeleton.
+     Same regions as references/react-shadcn-tailwind/app-shell.tsx: collapsible sidebar, slim top bar, content slot.
+     Copy this file as the start of every page and write the page ONLY inside <main id="content">.
+     Replace the [BRACKETED] placeholders with the portal's brand and the navigation groups from PRODUCT.md.
+     Per page: set aria-current="page" on the active item, fill the breadcrumb and the page actions.
+     The sidebar nav is written once: the script copies it into the mobile panel.
+     Sidebar: 256px open (w-64), 48px collapsed (w-12). Top bar: 56px (h-14). -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>[Page title] | [Portal name]</title>
+  <script src="design/tailwind-theme.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="group/shell flex min-h-svh">
+  <a href="#content" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-background focus:px-4 focus:py-2">Skip to content</a>
+
+  <!-- Nav links: icon + label. Collapsed (body[data-sidebar-collapsed]) hides the label visually; title gives the tooltip. -->
+  <aside id="app-sidebar" class="sticky top-0 hidden h-svh w-64 shrink-0 flex-col gap-4 overflow-y-auto overflow-x-hidden border-r border-border bg-muted px-2 py-3 transition-[width] duration-(--duration-base) ease-standard motion-reduce:transition-none md:flex group-data-sidebar-collapsed/shell:w-12">
+    <a class="type-subheading flex min-h-9 items-center gap-3 rounded-base px-2 no-underline group-data-sidebar-collapsed/shell:justify-center group-data-sidebar-collapsed/shell:px-0" href="/" title="[BRAND]">
+      <span class="type-caption inline-flex size-6 shrink-0 items-center justify-center rounded-base bg-primary text-primary-foreground" aria-hidden="true">[B]</span>
+      <span class="truncate group-data-sidebar-collapsed/shell:sr-only">[BRAND]</span>
+    </a>
+
+    <nav aria-label="Main" class="grid gap-4" data-nav>
+      <div class="grid grid-cols-1 gap-1">
+        <p class="type-caption truncate px-2 text-muted-foreground group-data-sidebar-collapsed/shell:hidden">[Group 1]</p>
+        <a class="flex min-h-9 items-center gap-3 rounded-base px-2 no-underline hover:bg-accent hover:text-accent-foreground aria-[current=page]:bg-accent aria-[current=page]:font-semibold group-data-sidebar-collapsed/shell:justify-center group-data-sidebar-collapsed/shell:px-0 [&>svg]:size-4 [&>svg]:shrink-0" href="/[item-1]" title="[Item 1]" aria-current="page">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+          <span class="truncate group-data-sidebar-collapsed/shell:sr-only">[Item 1]</span>
+        </a>
+        <a class="flex min-h-9 items-center gap-3 rounded-base px-2 no-underline hover:bg-accent hover:text-accent-foreground aria-[current=page]:bg-accent aria-[current=page]:font-semibold group-data-sidebar-collapsed/shell:justify-center group-data-sidebar-collapsed/shell:px-0 [&>svg]:size-4 [&>svg]:shrink-0" href="/[item-2]" title="[Item 2]">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+          <span class="truncate group-data-sidebar-collapsed/shell:sr-only">[Item 2]</span>
+        </a>
+      </div>
+      <div class="grid grid-cols-1 gap-1">
+        <p class="type-caption truncate px-2 text-muted-foreground group-data-sidebar-collapsed/shell:hidden">[Group 2]</p>
+        <a class="flex min-h-9 items-center gap-3 rounded-base px-2 no-underline hover:bg-accent hover:text-accent-foreground aria-[current=page]:bg-accent aria-[current=page]:font-semibold group-data-sidebar-collapsed/shell:justify-center group-data-sidebar-collapsed/shell:px-0 [&>svg]:size-4 [&>svg]:shrink-0" href="/[item-3]" title="[Item 3]">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+          <span class="truncate group-data-sidebar-collapsed/shell:sr-only">[Item 3]</span>
+        </a>
+      </div>
+    </nav>
+
+    <div class="mt-auto">
+      <a class="flex min-h-9 items-center gap-3 rounded-base px-2 no-underline hover:bg-accent hover:text-accent-foreground group-data-sidebar-collapsed/shell:justify-center group-data-sidebar-collapsed/shell:px-0 [&>svg]:size-4 [&>svg]:shrink-0" href="/[account]" title="[Account]">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
+        <span class="truncate group-data-sidebar-collapsed/shell:sr-only">[Account]</span>
+      </a>
+    </div>
+  </aside>
+
+  <dialog class="sheet sheet-left" id="app-sidebar-sheet" aria-label="Menu">
+    <form method="dialog" class="flex justify-end">
+      <button class="btn btn-ghost btn-icon" aria-label="Close menu">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </form>
+    <!-- filled by the script with a copy of the sidebar nav -->
+  </dialog>
+
+  <div class="flex min-w-0 flex-1 flex-col">
+    <header class="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border bg-background px-4">
+      <button type="button" class="btn btn-ghost btn-icon btn-sm" id="app-sidebar-toggle" aria-label="Toggle sidebar" aria-controls="app-sidebar">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg>
+      </button>
+      <span class="mx-2 h-4 w-px bg-border" aria-hidden="true"></span>
+      <nav aria-label="Breadcrumb">
+        <ol class="breadcrumb max-md:[&>li:not(:last-child)]:hidden max-md:[&>li:last-child]:before:content-none">
+          <li><a href="/[parent]">[Parent]</a></li>
+          <li><span aria-current="page">[Page title]</span></li>
+        </ol>
+      </nav>
+      <div class="ml-auto flex items-center gap-2">
+        <!-- Page actions (search, notifications...). Icon buttons always have aria-label. -->
+      </div>
+    </header>
+
+    <main id="content" class="flex-1 p-6">
+      <!-- THE PAGE GOES HERE (template regions only) -->
+    </main>
+  </div>
+
+  <script>
+    // Sidebar: desktop open/collapsed (remembered, Ctrl/Cmd+B), tablet collapsed by default, mobile in a side panel.
+    (() => {
+      const body = document.body;
+      const toggle = document.getElementById("app-sidebar-toggle");
+      const sheet = document.getElementById("app-sidebar-sheet");
+      const copy = document.querySelector("[data-nav]").cloneNode(true);
+      copy.classList.add("mt-4");
+      sheet.append(copy);
+      const mobile = matchMedia("(max-width: 767px)");
+      const desktop = matchMedia("(min-width: 1024px)");
+      let saved = null;
+      try { saved = localStorage.getItem("app-sidebar"); } catch {}
+      const setCollapsed = (on) => {
+        body.toggleAttribute("data-sidebar-collapsed", on);
+        toggle.setAttribute("aria-expanded", String(!on));
+      };
+      setCollapsed(saved ? saved === "collapsed" : !desktop.matches);
+      const flip = () => {
+        if (mobile.matches) return sheet.showModal();
+        const on = !body.hasAttribute("data-sidebar-collapsed");
+        setCollapsed(on);
+        try { localStorage.setItem("app-sidebar", on ? "collapsed" : "open"); } catch {}
+      };
+      toggle.addEventListener("click", flip);
+      addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "b") { e.preventDefault(); flip(); }
+      });
+    })();
+  </script>
+</body>
+</html>

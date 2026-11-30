@@ -27,7 +27,7 @@ Conventions used in the blueprints:
 | `blueprints/component/COMPONENT.template.md` | `components/<id>/COMPONENT.md` in core, a design system or a portal (stack-agnostic component guideline) |
 | `blueprints/harness.template.json` | `design-systems/<ds>/harnesses/<id>.json` |
 | `craft/*.md` | Copied as-is into every harness (already final content) |
-| `stacks/<stack>/` | Stack skill and token-to-code generator, shared by every design system (`react-shadcn-tailwind`, `html-css`) |
+| `stacks/<stack>/` | Stack skill and token-to-code generator, shared by every design system (`react-shadcn-tailwind`, `html-tailwind`) |
 | `skeletons/<id>/` | Generic page shells (`topbar`, `sidebar-topbar`): SKELETON.md + `references/<stack>/` shell component |
 | `components/<id>/COMPONENT.md` | Baseline guidelines (`button`, `form`, `card`). A design system or portal guideline `extends` one; the build joins core → DS → portal into the `components` skill |
 | `templates/` | Page templates that truly work with any design system |

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Step 6 (automatic): writes the design system folder from the extraction results and the core blueprints.
 // Everything measurable is filled in; only judgment fields stay as {{...}} (the build fails until they are filled).
-// Usage: node extract/scaffold.mjs <ds> [--stacks=react-shadcn-tailwind,html-css] [--force]
+// Usage: node extract/scaffold.mjs <ds> [--stacks=react-shadcn-tailwind,html-tailwind] [--force]
 // Without --force an existing file is never replaced (the script says "kept").
 import fs from 'node:fs';
 import path from 'node:path';
@@ -167,7 +167,7 @@ for (const slug of [...new Set(A.bands.map((b) => pageSlug(b.page)))]) {
 }
 
 // ---------- harnesses ----------
-const short = { 'react-shadcn-tailwind': 'react', 'html-css': 'html' };
+const short = { 'react-shadcn-tailwind': 'react', 'html-tailwind': 'html' };
 for (const st of stacks) {
   const id = `${ds}-${portal}-${short[st] || st}`;
   out(D('harnesses', `${id}.json`), JSON.stringify({
