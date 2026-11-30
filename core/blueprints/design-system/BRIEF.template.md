@@ -4,7 +4,9 @@
      Not copied into the built harness. Sections marked (required) must be filled: the build warns while they still
      hold {{...}} fields. A section left blank on purpose says "none" or "not defined" instead of keeping the field.
      Every blank becomes an assumption in ASSUMPTIONS.md, and assumptions are where harnesses drift from the real brand:
-     shape and type are the guesses most often wrong. A reference URL (section 1) removes most of them. -->
+     shape and type are the guesses most often wrong. A reference URL (section 1) removes most of them.
+     ISOLATION: the design system is written only from core/, this brief and this brand's own pages. Never read or reuse
+     another folder in design-systems/; a gap goes to ASSUMPTIONS.md or back to the brand owner as a question. -->
 
 # Brand brief: {{BRAND_NAME}}
 

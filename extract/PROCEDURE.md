@@ -22,6 +22,8 @@ run can be audited and repeated: same captures in, same drafts out.
 
 Rules used by steps 3 and 4 are listed in [RULES.md](RULES.md). Change a rule there and in the script together.
 
+**Isolation rule.** A new design system is built only from `core/`, its own `BRIEF.md` and its own brand's pages. Never read, copy or adapt files from another folder in `design-systems/` (tokens, DESIGN.md, references, templates, decisions), even for a sister brand or a similar layout: other brands' choices leak in as unexplained assumptions. If something is missing, ask the brand owner or record it in ASSUMPTIONS.md; when a pattern is useful to every brand, move it to `core/` first.
+
 ## 1. Intake
 
 ```bash
