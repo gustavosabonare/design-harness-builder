@@ -91,11 +91,9 @@ for (const h of harnesses) {
     const dirs = [path.join(dsDir, 'portals', h.portal, 'skeletons', sk), path.join(dsDir, 'skeletons', sk)];
     const found = dirs.find((d) => fs.existsSync(path.join(d, 'SKELETON.md')));
     if (!found) { blockers.push(`${h.id}: skeleton "${sk}" not found`); continue; }
-    const rd = path.join(found, 'references', h.stack);
-    if (!fs.existsSync(rd) || !fs.readdirSync(rd).length) blockers.push(`${h.id}: skeleton "${sk}" has no shell component in ${path.relative(ROOT, rd)}/`);
-    // every skeleton also needs the HTML shell: the build turns it into the self-contained shells/<id>.html
+    // the HTML shell is the only one written by hand: the build makes shells/<id>.html and, for React, the component
     const hd = path.join(found, 'references', 'html-tailwind');
-    if (h.stack !== 'html-tailwind' && !(fs.existsSync(hd) && fs.readdirSync(hd).some((f) => f.endsWith('.html')))) notes.push(`${h.id}: skeleton "${sk}" has no html-tailwind shell in ${path.relative(ROOT, hd)}/, so the build cannot produce shells/${sk}.html (it warns; --strict fails)`);
+    if (!(fs.existsSync(hd) && fs.readdirSync(hd).some((f) => f.endsWith('.html')))) blockers.push(`${h.id}: skeleton "${sk}" has no HTML shell in ${path.relative(ROOT, hd)}/ (the build generates every other stack's shell from it)`);
   }
   const comps = files.filter((f) => f.endsWith(`${path.sep}COMPONENT.md`));
   for (const c of comps) {

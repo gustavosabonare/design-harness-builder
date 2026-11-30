@@ -123,10 +123,10 @@ The LLM fills only what `check.mjs` lists, using `_extraction/interpretation.md`
 - Prose fields of `DESIGN.md`, `PRODUCT.md`, `RULES.md`, the component guidelines, the skeleton and the templates.
   Refer to tokens by contract name, never by hex. Keep `DESIGN.md` around 80 lines (the build fails above 200 lines
   with the generated frontmatter).
-- The shell component for each stack in `portals/<portal>/skeletons/<portal>-shell/references/<stack>/`
-  (start from `blueprints/skeleton/starters/topbar/references/<stack>/` and apply the measured regions), with the real navigation
-  and footer items. Always include the `html-tailwind` shell, even when no harness uses that stack: the build turns it
-  into the self-contained `shells/<id>.html` of every harness.
+- The shell, once, in HTML: `portals/<portal>/skeletons/<portal>-shell/references/html-tailwind/<portal>-shell.html`
+  (start from `blueprints/skeleton/starters/topbar/references/html-tailwind/` and apply the measured regions), with the
+  real navigation and footer items. Do not write a `.tsx` shell: the build generates the React component and the
+  self-contained `shells/<id>.html` from this file.
 - One reference per component guideline that names a `reference:` (`references/<stack>/<stem>.*`).
 - When a value changes after extraction (e.g. a contrast fix), update `tokens.json` **and** its row in
   `ASSUMPTIONS.md`; `check.mjs` verifies the pair.

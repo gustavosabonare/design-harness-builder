@@ -288,16 +288,61 @@ const componentGaps = [path.join(dsDir, 'references'), path.join(portalDir, 'ref
   .filter((m, i, all) => !covered.has(m.name) && all.findIndex((n) => n.name === m.name) === i);
 warnMissing(componentGaps, 'component');
 addSkill(path.join(stackDir, 'STACK.md'), [path.join(stackDir, 'references'), ...lookup('references', harness.stack).slice(0, 2).reverse()], missingNote(componentGaps));
+// assets: logo, fonts, icon library (design-systems/<ds>/assets.json + portal override)
+const copies = new Map(); // relative path in dist -> source file (binary-safe copy)
+const assets = buildAssets({ dsDir, portalDir, root: ROOT, flat, brandStatus: design.data.status ?? 'official', stack: harness.stack });
+errors.push(...assets.errors);
+warnings.push(...assets.warnings);
+for (const [r, c] of assets.texts) add(r, c);
+for (const [r, src] of assets.files) copies.set(r, src);
+
+// ---------- self-contained shells ----------
+// Every skeleton ships as one HTML file that works by itself (brand slot filled, CSS compiled in, logo and
+// self-hosted fonts embedded), whatever the harness stack: shells/<skeleton>.html. React harnesses get the same
+// shell wrapped in a generated component. Source: the skeleton's html-tailwind reference (see scripts/shell.mjs).
+const shells = {};
+{
+  const css = themeCss(flat);
+  const cssDirs = [dsDir, portalDir].map((d) => path.join(d, 'references', 'html-tailwind'));
+  for (const [s, dir] of skeletonDirs) {
+    const r = await buildShell({
+      id: s, dir, cssDirs, themeCss: css, assets: assets.shell, assetFiles: assets.files,
+      brandName: design.data.name ?? harness.design_system, portalName, root: ROOT,
+    });
+    // an html-tailwind harness already warns about the missing shell reference below
+    warnings.push(...r.warnings.filter((w) => !(harness.stack === 'html-tailwind' && !r.source)));
+    if (!r.html) { shells[s] = null; continue; }
+    add(`shells/${s}.html`, r.html);
+    const component = (r.tsx?.match(/export function (\w+)/) ?? [])[1];
+    shells[s] = { file: `shells/${s}.html`, source: r.source, css: r.compiled ? 'compiled' : 'tailwind-cdn', tsx: r.tsx, component };
+  }
+}
+
 for (const [s, dir] of skeletonDirs) {
   const refs = path.join(dir, 'references');
-  let miss = missingFor(refs);
-  if (!fs.existsSync(path.join(refs, harness.stack)) && !miss.length) {
-    miss = [{ name: `${s} shell`, stacks: ['none'], where: path.relative(ROOT, refs).split(path.sep).join('/') }];
+  const sh = shells[s];
+  if (harness.stack !== 'html-tailwind' && sh?.tsx) {
+    // React (or any non-HTML stack): the shell component is generated from the HTML, never hand-written
+    addSkill(path.join(dir, 'SKELETON.md'));
+    add(`.agents/skills/skeleton-${s}/references/${s}.tsx`, sh.tsx);
+  } else {
+    let miss = missingFor(refs);
+    if (!fs.existsSync(path.join(refs, harness.stack)) && !miss.length) {
+      miss = [{ name: `${s} shell`, stacks: ['none'], where: path.relative(ROOT, refs).split(path.sep).join('/') }];
+    }
+    warnMissing(miss, `skeleton "${s}"`);
+    addSkill(path.join(dir, 'SKELETON.md'), [path.join(refs, harness.stack)], missingNote(miss));
   }
-  warnMissing(miss, `skeleton "${s}"`);
-  addSkill(path.join(dir, 'SKELETON.md'), [path.join(refs, harness.stack)], missingNote(miss));
   const name = skills.at(-1)[0];
   if (name !== `skeleton-${s}`) errors.push(`${path.relative(ROOT, dir)}/SKELETON.md: name must be "skeleton-${s}"`);
+  if (!sh) continue;
+  const skill = `.agents/skills/skeleton-${s}/SKILL.md`;
+  const usage = harness.stack === 'html-tailwind'
+    ? `\`shells/${s}.html\` (at the project root) is this shell already built for this brand: brand slot filled, CSS compiled in, logo and self-hosted fonts embedded. It opens and works by itself, with no theme script, no Tailwind and no other file. Use it whenever the shell is needed outside this project's pages (a static mock, a preview, a CMS or another project, a hand-off). Pages of this harness still start from the reference in \`references/\` (it loads the theme and Tailwind, so any class works inside the slot).`
+    : sh.tsx
+      ? `\`references/${s}.tsx\` is this shell as a ready React component, **generated** from the HTML shell: copy it unchanged to \`@/components/layout/${s}.tsx\` and render every page inside it (\`<${sh.component} activeHref="/current-path">…</${sh.component}>\`). Do not rewrite it, convert it or restyle it: it carries its own CSS, logo and fonts and renders exactly like \`shells/${s}.html\` (at the project root), the same shell as plain HTML for anything outside the app.`
+      : `\`shells/${s}.html\` (at the project root) is the same shell as plain HTML for anything outside the app.`;
+  out.set(skill, `${out.get(skill).trimEnd()}\n\n## Ready-made shell\n\n${usage} Never redraw the header, navigation or footer; write the page only inside \`<main id="content">\`.\n`);
 }
 const templateSkeleton = {};
 for (const [t, dir] of templateDirs) {
@@ -404,45 +449,8 @@ if (uxRows.length) {
 
 addSkill(P('core', 'craft', 'review.md'));
 
-// assets: logo, fonts, icon library (design-systems/<ds>/assets.json + portal override)
-const copies = new Map(); // relative path in dist -> source file (binary-safe copy)
-const assets = buildAssets({ dsDir, portalDir, root: ROOT, flat, brandStatus: design.data.status ?? 'official', stack: harness.stack });
-errors.push(...assets.errors);
-warnings.push(...assets.warnings);
-for (const [r, c] of assets.texts) add(r, c);
-for (const [r, src] of assets.files) copies.set(r, src);
 skills.push(['assets', "The brand's logo, fonts and icon library and how to use them in this stack. Read it before placing a logo, loading a font or using an icon."]);
 
-// ---------- self-contained shells ----------
-// Every skeleton also ships as one HTML file that works by itself (brand slot filled, CSS compiled in, logo and
-// self-hosted fonts embedded), whatever the harness stack: shells/<skeleton>.html. Source: the skeleton's
-// html-tailwind reference, which every skeleton needs for this reason (see scripts/shell.mjs).
-const shells = {};
-{
-  const css = themeCss(flat);
-  const cssDirs = [dsDir, portalDir].map((d) => path.join(d, 'references', 'html-tailwind'));
-  for (const [s, dir] of skeletonDirs) {
-    const r = await buildShell({
-      id: s, dir, cssDirs, themeCss: css, assets: assets.shell, assetFiles: assets.files,
-      brandName: design.data.name ?? harness.design_system, portalName, root: ROOT,
-    });
-    // an html-tailwind harness already warned about the missing shell reference above
-    warnings.push(...r.warnings.filter((w) => !(harness.stack === 'html-tailwind' && !r.source)));
-    shells[s] = r.html ? { file: `shells/${s}.html`, source: r.source, css: r.compiled ? 'compiled' : 'tailwind-cdn' } : null;
-    if (!r.html) continue;
-    add(`shells/${s}.html`, r.html);
-    const skill = `.agents/skills/skeleton-${s}/SKILL.md`;
-    const where = harness.stack === 'html-tailwind'
-      ? 'Pages of this harness still start from the reference in `references/` (it loads the theme and Tailwind, so any class works inside the slot).'
-      : `In this stack the app uses the component in \`references/\`; the HTML file is the same shell for anything outside the app.`;
-    if (out.has(skill)) out.set(skill, `${out.get(skill).trimEnd()}
-
-## Ready-made HTML shell
-
-\`shells/${s}.html\` (at the project root) is this shell already built for this brand: brand slot filled, CSS compiled in, logo and self-hosted fonts embedded. It opens and works by itself, with no theme script, no Tailwind and no other file. Use it whenever the shell is needed as plain HTML (a static mock, a preview, a CMS or another project, a hand-off): copy the file, write the page inside \`<main id="content">\`, mark the active item with \`aria-current="page"\`. Never redraw the header, navigation or footer. ${where}
-`);
-  }
-}
 
 // files generated by the stack (e.g. CSS from tokens)
 const stackFiles = [];
@@ -497,7 +505,7 @@ add('harness.json', JSON.stringify({
   design_system: harness.design_system, portal: harness.portal, stack: harness.stack,
   skeletons: Object.fromEntries(skeletonDirs.map(([s, d]) => [s, path.relative(ROOT, d).split(path.sep).join('/')])),
   default_skeleton: defaultSkeleton ?? null,
-  shells,
+  shells: Object.fromEntries(Object.entries(shells).map(([k, v]) => [k, v && { file: v.file, source: v.source, css: v.css, react_component: v.tsx ? `.agents/skills/skeleton-${k}/references/${k}.tsx` : null }])),
   template_skeletons: templateSkeleton,
   components: [...compIds].sort(),
   ux_topics: [...uxIds].sort(),
