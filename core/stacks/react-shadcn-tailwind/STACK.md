@@ -49,7 +49,7 @@ Closed list. Install with `npx shadcn@latest add <name>` and **import from `@/co
 | Need | Use | Do not use |
 |---|---|---|
 | Page shell (header, navigation, sidebar, footer) | The component from the `skeleton-*` skill, in `@/components/layout/` | a header, nav or footer drawn in the page |
-| Logged-in side navigation | `Sidebar` (only inside the skeleton component) | hand-made fixed `aside` |
+| Logged-in side navigation | The sidebar of the generated skeleton component (when the harness has one) | hand-made fixed `aside`, a page-level `Sidebar` |
 | Action | `Button` (variants `default`, `secondary`, `ghost`, `link`) | raw `<button>`, clickable `div` |
 | Text field | `Input` + `Label` | `<input>` without a label |
 | Single choice in a short list | `RadioGroup` or `ToggleGroup` (sizes) | loose buttons with manual state |
