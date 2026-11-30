@@ -3,7 +3,7 @@ name: skeleton-topbar
 description: Generic shell with a top bar, a content area and a footer. Use for public sites and portals whose navigation fits in one horizontal bar.
 ---
 
-<!-- FILL: from core/blueprints/skeleton/SKELETON.template.md. Generic: names no brand. -->
+<!-- FILL: from blueprints/skeleton/SKELETON.template.md. Generic: names no brand. -->
 
 # Skeleton: topbar
 

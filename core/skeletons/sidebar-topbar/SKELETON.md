@@ -3,7 +3,7 @@ name: skeleton-sidebar-topbar
 description: Generic logged-in app shell with a collapsible sidebar, a slim top bar and a content area. Use for dashboards, back offices and portals with deep navigation.
 ---
 
-<!-- FILL: from core/blueprints/skeleton/SKELETON.template.md. Generic: names no brand. -->
+<!-- FILL: from blueprints/skeleton/SKELETON.template.md. Generic: names no brand. -->
 
 # Skeleton: sidebar + topbar
 

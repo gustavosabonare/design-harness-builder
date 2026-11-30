@@ -86,7 +86,7 @@ status: {{official|approximate}}
 ## Assets
 
 <!-- MODEL: intent only (when to use each logo variant, what imagery should feel like). The files and sources live in assets.json
-     (core/blueprints/design-system/assets.template.json); the build turns them into the `assets` skill. -->
+     (blueprints/design-system/assets.template.json); the build turns them into the `assets` skill. -->
 - Logo: {{LOGO}}
 - Fonts: {{FONTS}}
 - Images: {{IMAGES}}

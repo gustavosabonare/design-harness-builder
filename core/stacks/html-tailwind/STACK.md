@@ -3,7 +3,7 @@ name: stack-html-tailwind
 description: How to build fast page prototypes in plain HTML + Tailwind CSS v4 (from a CDN, no build step) using the harness theme and component classes. Always use it when writing or changing UI code in this project.
 ---
 
-<!-- FILL: from core/blueprints/stack/STACK.template.md. Never names a brand: contract tokens only.
+<!-- FILL: from blueprints/stack/STACK.template.md. Never names a brand: contract tokens only.
      Meant for fast, faithful prototypes (vibe coding), not production. The theme and the layout classes are the
      same as the react-shadcn-tailwind stack, so a prototype ports to React by swapping component classes for components. -->
 

@@ -164,7 +164,7 @@ add('design/craft/anti-ai-slop.md', clean(read(P('core', 'craft', 'anti-ai-slop.
 add('design/craft/accessibility.md', clean(read(P('core', 'craft', 'accessibility.md'))));
 
 // ---------- brand brief (input, not shipped) ----------
-// design-systems/<ds>/BRIEF.md (blueprint: core/blueprints/design-system/BRIEF.template.md). Optional file; when it exists,
+// design-systems/<ds>/BRIEF.md (blueprint: blueprints/design-system/BRIEF.template.md). Optional file; when it exists,
 // a "(required)" section that still holds {{...}} fields means the design system was built on guesses there.
 {
   const briefFile = path.join(dsDir, 'BRIEF.md');

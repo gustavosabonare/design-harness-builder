@@ -5,8 +5,9 @@ A structure for building **design harnesses**: packages of instructions, tokens 
 ## Layout
 
 ```
+blueprints/           Empty forms with {{...}} fields for each piece below (not shipped)
+
 core/                 Shared by every design system. Names no brand.
-  blueprints/         Templates with {{...}} fields for each piece below
   token-contract.*    Token names every design system must use
   craft/              Universal quality, anti-AI-slop and accessibility rules (+ review skill)
   ux/                 Universal UX rules, one file per topic (forms, states, navigation, data...) -> `ux` skill
@@ -56,12 +57,12 @@ The build merges three layers, from shared to specific: `core/` → `design-syst
 - **DESIGN.md:** the design system's `DESIGN.md` plus a final "Portal rules" section built from the portal's `RULES.md`. On conflict, the portal rule wins.
 - **Skeletons:** the page shell (topbar, sidebar, footer and the content slot). Each skeleton in the harness is looked up in the portal, then the design system, then `core/skeletons/`, and becomes a `skeleton-<id>` skill with its shell component for the stack. The first one listed is the default; a template can pick another with `skeleton:` in its frontmatter. Templates only describe the content slot, so every generated page reuses the same navigation instead of inventing one.
 - **Self-contained shells:** every skeleton also ships as `dist/<id>/shells/<skeleton>.html`, whatever the harness stack (React included): the skeleton's `html-tailwind` reference with the brand slot filled, the CSS compiled in (Tailwind preflight, the harness theme and component classes, the utilities the file uses, the design system's `stack-only` stylesheets), and the logo and self-hosted fonts embedded as data URIs. It opens and works by itself (web fonts from a font service are its only network request), so the shell is never redrawn: copy it, write the page inside `<main id="content">`. That is why every skeleton needs an `html-tailwind` reference; without one the build warns. It also warns when `[BRACKETED]` navigation or footer items are left. Compiling needs `tailwindcss` (`npm install` at the repo root, no other dependencies); without it the shell falls back to the Tailwind CDN and the build warns.
-- **Assets:** the portal's `assets.json` is merged over the design system's (logo per variant, fonts per family, icons as a whole). Files (logo, `.woff2`, icon SVGs) are copied to `dist/<id>/design/assets/`; self-hosted fonts become `design/fonts.css` (`@font-face`), web fonts become `<head>` tags. All of it goes to the `assets` skill, which the stacks and skeletons follow for the brand slot, fonts and icons (Lucide when nothing else is declared). `status: placeholder` (the default for an `approximate` brand) tells the AI the identity is a stand-in; `real` means licensed files for this project. The build warns when a font token's family has no declared source. Blueprint: `core/blueprints/design-system/assets.template.json`. Brand files live in `design-systems/<ds>/assets/`, which is never committed.
+- **Assets:** the portal's `assets.json` is merged over the design system's (logo per variant, fonts per family, icons as a whole). Files (logo, `.woff2`, icon SVGs) are copied to `dist/<id>/design/assets/`; self-hosted fonts become `design/fonts.css` (`@font-face`), web fonts become `<head>` tags. All of it goes to the `assets` skill, which the stacks and skeletons follow for the brand slot, fonts and icons (Lucide when nothing else is declared). `status: placeholder` (the default for an `approximate` brand) tells the AI the identity is a stand-in; `real` means licensed files for this project. The build warns when a font token's family has no declared source. Blueprint: `blueprints/design-system/assets.template.json`. Brand files live in `design-systems/<ds>/assets/`, which is never committed.
 - **Templates:** each template in the harness is looked up in the portal, then the design system, then `core/templates/`.
 - **Component guidelines:** for each component id, `core/components/<extends>` (the baseline it names), then the design system's, then the portal's `COMPONENT.md` are joined into one `.agents/skills/components/<id>.md` (later layer wins), linked to the stack reference with the same file stem. The `components` skill indexes them; AGENTS.md tells the AI that the guideline wins over reference code. `harness.json` lists `components_without_guidelines` and the build prints an `INFO:` line for them. A reference whose first lines say `stack-only` (e.g. an HTML stylesheet layer) is exempt from the per-stack parity check.
 - **Text contrast:** every `<x>-foreground` color is checked on `<x>`, plus muted and error text on the page and card backgrounds and on each brand band tone (`brand.color.<g>-background`/`-card`); alpha colors are composited. Below 4.5:1 the build warns (`--strict` fails); all ratios go to `harness.json` (`contrast`).
 - **Page templates:** the blueprint asks for a **Primary action** section (the one action, always visible and enabled in the first fold) and a **Width (desktop)** column per region, so no band ends as a lone narrow column.
-- **UX topics:** each `core/ux/<topic>.md` is joined with the design system's and the portal's `ux/<topic>.md` (later layer wins; a layer may add new topics) into the `ux` skill: an index with "Read when" per topic plus one file per topic, so the AI only loads what applies. UX is about behavior (tasks, states, flows); look stays in DESIGN.md. Blueprint: `core/blueprints/ux/UX.template.md`.
+- **UX topics:** each `core/ux/<topic>.md` is joined with the design system's and the portal's `ux/<topic>.md` (later layer wins; a layer may add new topics) into the `ux` skill: an index with "Read when" per topic plus one file per topic, so the AI only loads what applies. UX is about behavior (tasks, states, flows); look stays in DESIGN.md. Blueprint: `blueprints/ux/UX.template.md`.
 - **Component references:** core stack, then design system, then portal; the most specific wins on the same file name.
 - **Missing per-stack references:** if a reference (component or skeleton shell) exists for another stack but not for the harness stack, the build prints `WARN:`, records it in `dist/<id>/harness.json` (`warnings`) and adds a "Missing references for this stack" note to the skill, so the AI builds that piece from the spec instead of guessing. `--strict` turns warnings into errors.
 
@@ -71,14 +72,14 @@ Fixed reading order for the AI: **PRODUCT → DESIGN (+ portal rules) → craft 
 
 ```bash
 # a new design system: fill BRIEF.md first (with a reference URL, run extract/ too), then the rest from it
-mkdir -p design-systems/acme && cp core/blueprints/design-system/* design-systems/acme/   # drop ".template" and fill {{...}}
+mkdir -p design-systems/acme && cp blueprints/design-system/* design-systems/acme/   # drop ".template" and fill {{...}}
 # a new portal of a design system
-mkdir -p design-systems/acme/portals/tech && cp core/blueprints/portal/* design-systems/acme/portals/tech/
+mkdir -p design-systems/acme/portals/tech && cp blueprints/portal/* design-systems/acme/portals/tech/
 # a portal skeleton (or start from core/skeletons/topbar or sidebar-topbar)
 mkdir -p design-systems/acme/portals/tech/skeletons/tech-shell/references/{react-shadcn-tailwind,html-tailwind}   # html-tailwind is always required
-cp core/blueprints/skeleton/SKELETON.template.md design-systems/acme/portals/tech/skeletons/tech-shell/SKELETON.md
+cp blueprints/skeleton/SKELETON.template.md design-systems/acme/portals/tech/skeletons/tech-shell/SKELETON.md
 # a new harness
-cp core/blueprints/harness.template.json design-systems/acme/harnesses/acme-tech-react.json
+cp blueprints/harness.template.json design-systems/acme/harnesses/acme-tech-react.json
 # build (node scripts/build.mjs --list shows every harness); npm install once, for the self-contained shells
 npm install
 node scripts/build.mjs acme-tech-react

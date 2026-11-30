@@ -2,31 +2,13 @@
 
 Everything here is **generic**. Nothing in this folder names a design system, portal or product.
 
-Conventions used in the blueprints:
-
-- `{{FIELD}}`: required field. The build script fails if any is left.
-- `<!-- MODEL: ... -->`: instruction for whoever fills it in. Can be deleted after filling (the script strips it from the output).
-- `<!-- OPTIONAL -->`: section that can be deleted entirely if it does not apply.
-- `*.template.*` files are blueprints. The filled version drops `.template` from the name.
-- Filled files start with `<!-- FILL: from core/blueprints/... -->` so it is clear which blueprint they came from.
+Blueprints (the `*.template.*` files with `{{...}}` fields) live in `/blueprints`, outside core: see `blueprints/README.md`.
 
 ## What is here
 
 | Path | Becomes |
 |---|---|
 | `token-contract.md` + `token-contract.json` | The rule every merged token set must follow |
-| `blueprints/design-system/BRIEF.template.md` | `design-systems/<ds>/BRIEF.md`: the brand brief (input; the build warns while required sections are unfilled) |
-| `blueprints/design-system/DESIGN.template.md` | `design-systems/<ds>/DESIGN.md` |
-| `blueprints/design-system/tokens.template.json` | `design-systems/<ds>/tokens.json` |
-| `blueprints/design-system/ASSUMPTIONS.template.md` | Where each value came from and what is a guess |
-| `blueprints/portal/PRODUCT.template.md` | `design-systems/<ds>/portals/<portal>/PRODUCT.md` |
-| `blueprints/portal/RULES.template.md` | `.../portals/<portal>/RULES.md` (only what changes vs DESIGN.md) |
-| `blueprints/portal/tokens.template.json` | `.../portals/<portal>/tokens.json` (only overrides) |
-| `blueprints/stack/STACK.template.md` | `core/stacks/<stack>/STACK.md` (stack usage skill) |
-| `blueprints/page-template/TEMPLATE.template.md` | `TEMPLATE.md` in a portal, a design system or `core/templates/` |
-| `blueprints/skeleton/SKELETON.template.md` | `SKELETON.md` of a page shell in a portal, a design system or `core/skeletons/` |
-| `blueprints/component/COMPONENT.template.md` | `components/<id>/COMPONENT.md` in core, a design system or a portal (stack-agnostic component guideline) |
-| `blueprints/harness.template.json` | `design-systems/<ds>/harnesses/<id>.json` |
 | `craft/*.md` | Copied as-is into every harness (already final content) |
 | `stacks/<stack>/` | Stack skill and token-to-code generator, shared by every design system (`react-shadcn-tailwind`, `html-tailwind`) |
 | `skeletons/<id>/` | Generic page shells (`topbar`, `sidebar-topbar`): SKELETON.md + `references/<stack>/` shell component |

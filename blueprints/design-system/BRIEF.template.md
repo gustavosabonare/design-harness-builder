@@ -1,4 +1,4 @@
-<!-- FILL: from core/blueprints/design-system/BRIEF.template.md -->
+<!-- FILL: from blueprints/design-system/BRIEF.template.md -->
 <!-- MODEL: the brand brief, the INPUT of a design system. The brand owner fills it before anything is generated;
      DESIGN.md, tokens.json, assets.json, PRODUCT.md and the skeleton are written FROM it.
      Not copied into the built harness. Sections marked (required) must be filled: the build warns while they still

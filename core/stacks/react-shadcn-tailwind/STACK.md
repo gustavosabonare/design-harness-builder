@@ -3,7 +3,7 @@ name: stack-react-shadcn-tailwind
 description: How to implement pages and components in React with shadcn/ui and Tailwind CSS v4 using the harness tokens. Always use it when writing or changing UI code in this project.
 ---
 
-<!-- FILL: from core/blueprints/stack/STACK.template.md. Never names a brand: contract tokens only. -->
+<!-- FILL: from blueprints/stack/STACK.template.md. Never names a brand: contract tokens only. -->
 
 # Stack: React + shadcn/ui + Tailwind CSS v4
 
