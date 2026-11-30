@@ -21,8 +21,7 @@ description: How to build fast page prototypes in plain HTML + Tailwind CSS v4 (
 ```
 
 - If the design system supplies a stylesheet layer in this skill's `references/` (a file marked `stack-only`, e.g. `brand.css`), copy it to `styles/` and add `<link rel="stylesheet" href="styles/<file>.css">` after the two scripts.
-- Fonts: if `font.display` or `font.body` names a web font, load it with a Google Fonts `<link>` in `<head>`. Never embed proprietary font files.
-- Icons: inline SVG copied from Lucide (https://lucide.dev), `stroke="currentColor"`, `aria-hidden="true"`, sized with `size-4`/`size-5`. No icon fonts, no other icon set.
+- Logo, fonts and icons: exactly as the `assets` skill says (the `<head>` tags for fonts, the logo file or text, the icon library). Icons are inline SVG with `stroke="currentColor"` (or `fill`), `aria-hidden="true"`, sized with `size-4`/`size-5`. No icon fonts, no other icon set.
 - JavaScript: only small inline vanilla scripts for behavior (open a `dialog`, toggle `aria-pressed`, filter local data). No libraries.
 
 ## Where the tokens go
@@ -86,7 +85,8 @@ The look of the component classes comes from the tokens (and, when the design sy
 - Tailwind palette colors (`bg-gray-100`, `text-zinc-500`, `bg-white`, `text-black`…), hex, `rgb()`, `hsl()`, `style=""` with colors or sizes.
 - Arbitrary values (`h-[52px]`, `text-[37px]`, `p-[13px]`, `bg-[#…]`) in pages.
 - `<style>` blocks or page CSS files that restyle the component classes; `@apply` in pages.
-- Other CSS frameworks (Bootstrap, Bulma, DaisyUI), UI kits, icon fonts, jQuery, Alpine.
+- Other CSS frameworks (Bootstrap, Bulma, DaisyUI), UI kits, icon fonts, icon sets other than the one in the `assets` skill, jQuery, Alpine.
+- Logos, fonts or images taken from anywhere other than the `assets` skill.
 - `dark:` and dark mode, unless explicitly requested.
 - Editing `design/tailwind-theme.js` by hand.
 

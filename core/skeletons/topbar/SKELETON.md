@@ -26,6 +26,10 @@ Public sites, stores, marketing and content portals with up to ~7 top-level sect
 | Top bar | Brand + action icons + menu button that opens the navigation in a `Sheet` | Same as mobile | Navigation as text links inline |
 | Footer | Columns stacked | 2 columns | All columns in one row |
 
+## Brand slot
+
+The logo from the `assets` skill (the `mark` variant where space is tight, e.g. a collapsed sidebar), or the brand name as text when the skill lists no logo.
+
 ## Navigation content
 
 Defined by the portal's `PRODUCT.md`. Pages never add or rename items.

@@ -56,7 +56,8 @@ async function buildHarness(id) {
 function installHarness(id, project) {
   copyDir(path.join(ROOT, 'dist', id), project);
   const css = path.join(project, 'src', 'index.css');
-  fs.writeFileSync(css, '@import "tailwindcss";\n@import "tw-animate-css";\n@import "../design/tokens.css";\n');
+  const fonts = fs.existsSync(path.join(project, 'design', 'fonts.css')) ? '@import "../design/fonts.css";\n' : '';
+  fs.writeFileSync(css, `@import "tailwindcss";\n@import "tw-animate-css";\n@import "../design/tokens.css";\n${fonts}`);
 }
 
 export function buildPrompt(scenario, variant) {

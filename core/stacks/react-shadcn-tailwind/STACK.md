@@ -11,8 +11,8 @@ description: How to implement pages and components in React with shadcn/ui and T
 
 - React 19 (Vite or Next.js App Router), TypeScript.
 - Tailwind CSS v4 and shadcn/ui initialized (`npx shadcn@latest init`).
-- Icons: `lucide-react` (the shadcn default). No other icon library.
-- Fonts: if `font.display` or `font.body` names a web font, load it with a Google Fonts `<link>` in `<head>` (or the framework equivalent, keeping the same family name). Never embed proprietary font files.
+- Logo, fonts and icons: exactly as the `assets` skill says. Icons default to `lucide-react` (the shadcn default); when the `assets` skill names another library or the brand's own set, use that one only.
+- Fonts: put the `<head>` tags from the `assets` skill in `index.html` (or the framework equivalent, keeping the same family names); if it lists `design/fonts.css`, import it in `globals.css`.
 
 ## Where the tokens go
 
@@ -98,7 +98,8 @@ Implementation of the `ux` skill's `interaction`, `motion` and `performance` top
 ## Forbidden
 
 - Tailwind palette colors (`bg-gray-100`, `text-zinc-500`…), hex, `rgb()`, `style={{ color: ... }}`.
-- Other UI libraries (MUI, Chakra, Ant, DaisyUI) or icon libraries.
+- Other UI libraries (MUI, Chakra, Ant, DaisyUI) or icon libraries other than the one in the `assets` skill.
+- Logos, fonts or images taken from anywhere other than the `assets` skill.
 - `dark:` and dark mode, unless explicitly requested.
 - Editing `design/tokens.css` by hand.
 

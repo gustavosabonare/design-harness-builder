@@ -21,6 +21,7 @@ design-systems/<ds>/  Everything that belongs to ONE design system
   DESIGN.md           Identity and base rules (Google DESIGN.md format)
   tokens.json         Base token values (DTCG, contract names)
   ASSUMPTIONS.md      Where each value came from (not shipped)
+  assets.json         Logo, fonts and icon library (status real or placeholder); files in assets/
   components/<id>/    Component guidelines (COMPONENT.md: when to use, variants, states, content, a11y)
   ux/<topic>.md       UX differences or extra topics for this design system (optional)
   references/<stack>/ Component examples for this design system, one folder per stack
@@ -30,6 +31,7 @@ design-systems/<ds>/  Everything that belongs to ONE design system
     PRODUCT.md        Audience, tone of voice, sample content
     tokens.json       Only the overrides (e.g. a "slim" or "large" scale)
     RULES.md          Only the rules that change vs DESIGN.md
+    assets.json       Only the asset overrides (e.g. the portal's own logo)
     components/<id>/  Portal-only component guidelines (or portal rules for a DS component)
     skeletons/<id>/   The portal shell: SKELETON.md + references/<stack>/ shell component
     references/<stack>/, templates/   Portal-only components and page templates
@@ -52,6 +54,7 @@ The build merges three layers, from shared to specific: `core/` → `design-syst
 - **Tokens:** the portal's `tokens.json` is merged over the design system's (a token in the portal replaces the same token), then validated against the contract.
 - **DESIGN.md:** the design system's `DESIGN.md` plus a final "Portal rules" section built from the portal's `RULES.md`. On conflict, the portal rule wins.
 - **Skeletons:** the page shell (topbar, sidebar, footer and the content slot). Each skeleton in the harness is looked up in the portal, then the design system, then `core/skeletons/`, and becomes a `skeleton-<id>` skill with its shell component for the stack. The first one listed is the default; a template can pick another with `skeleton:` in its frontmatter. Templates only describe the content slot, so every generated page reuses the same navigation instead of inventing one.
+- **Assets:** the portal's `assets.json` is merged over the design system's (logo per variant, fonts per family, icons as a whole). Files (logo, `.woff2`, icon SVGs) are copied to `dist/<id>/design/assets/`; self-hosted fonts become `design/fonts.css` (`@font-face`), web fonts become `<head>` tags. All of it goes to the `assets` skill, which the stacks and skeletons follow for the brand slot, fonts and icons (Lucide when nothing else is declared). `status: placeholder` (the default for an `approximate` brand) tells the AI the identity is a stand-in; `real` means licensed files for this project. The build warns when a font token's family has no declared source. Blueprint: `core/blueprints/design-system/assets.template.json`. Brand files live in `design-systems/<ds>/assets/`, which is never committed.
 - **Templates:** each template in the harness is looked up in the portal, then the design system, then `core/templates/`.
 - **Component guidelines:** for each component id, `core/components/<extends>` (the baseline it names), then the design system's, then the portal's `COMPONENT.md` are joined into one `.agents/skills/components/<id>.md` (later layer wins), linked to the stack reference with the same file stem. The `components` skill indexes them; AGENTS.md tells the AI that the guideline wins over reference code. `harness.json` lists `components_without_guidelines` and the build prints an `INFO:` line for them. A reference whose first lines say `stack-only` (e.g. an HTML stylesheet layer) is exempt from the per-stack parity check.
 - **Text contrast:** every `<x>-foreground` color is checked on `<x>`, plus muted and error text on the page and card backgrounds and on each brand band tone (`brand.color.<g>-background`/`-card`); alpha colors are composited. Below 4.5:1 the build warns (`--strict` fails); all ratios go to `harness.json` (`contrast`).

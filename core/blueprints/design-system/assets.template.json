@@ -1,0 +1,22 @@
+{
+  "$comment": "MODEL: becomes design-systems/<ds>/assets.json (a portal may add portals/<portal>/assets.json; its keys win). File paths are relative to this json; keep the files in design-systems/<ds>/assets/ (never committed). The build copies them to dist/<id>/design/assets/, writes design/fonts.css for self-hosted fonts and the `assets` skill. Remove the examples you do not need.",
+  "status": "{{real | placeholder: real = licensed brand files for this project; placeholder = approximate brand, text logo and open substitute fonts}}",
+  "logo": {
+    "default": { "file": "assets/logo.svg", "alt": "{{BRAND_NAME}}", "use": "{{e.g. on light backgrounds}}" },
+    "inverse": { "file": "assets/logo-inverse.svg", "alt": "{{BRAND_NAME}}", "use": "{{e.g. on dark backgrounds}}" },
+    "mark": { "url": "https://cdn.example.com/brand/mark.svg", "alt": "{{BRAND_NAME}}", "use": "{{e.g. favicon, collapsed sidebar}}" }
+  },
+  "fonts": [
+    { "family": "{{Family named in font.body}}", "source": "google", "weights": [400, 500, 700] },
+    { "family": "{{Licensed family named in font.display}}", "source": "files", "files": [
+      { "file": "assets/fonts/{{Family}}-Regular.woff2", "weight": 400 },
+      { "file": "assets/fonts/{{Family}}-Bold.woff2", "weight": 700 }
+    ] },
+    { "family": "{{Family served by a font CDN}}", "source": "url", "css": "https://fonts.example.com/family.css" }
+  ],
+  "icons": { "library": "lucide" },
+  "$icons_examples": [
+    { "library": "custom", "dir": "assets/icons", "notes": "{{stroke width, grid, when to use filled icons}}" },
+    { "library": "phosphor", "docs": "https://phosphoricons.com", "react": "package `@phosphor-icons/react` (`import { House } from \"@phosphor-icons/react\"`)", "html": "inline SVG copied from https://phosphoricons.com" }
+  ]
+}

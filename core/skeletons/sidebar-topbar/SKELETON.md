@@ -26,6 +26,10 @@ Logged-in portals, dashboards and back offices with more than ~7 sections or nes
 | Sidebar | Hidden; opens as an off-canvas `Sheet` from the toggle | Collapsed (icons) by default | Open by default, remembers the last state |
 | Top bar | Toggle + page title; actions collapse into a menu | Toggle + breadcrumb | Toggle + breadcrumb + actions |
 
+## Brand slot
+
+The logo from the `assets` skill (the `mark` variant where space is tight, e.g. a collapsed sidebar), or the brand name as text when the skill lists no logo.
+
 ## Navigation content
 
 Defined by the portal's `PRODUCT.md`: groups with a label and items with an icon (`lucide-react`). Pages never add or rename items.

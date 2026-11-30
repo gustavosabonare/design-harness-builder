@@ -85,7 +85,8 @@ status: {{official|approximate}}
 
 ## Assets
 
-<!-- MODEL: where the logo, fonts and images come from, and what the AI should use instead when it has none. -->
+<!-- MODEL: intent only (when to use each logo variant, what imagery should feel like). The files and sources live in assets.json
+     (core/blueprints/design-system/assets.template.json); the build turns them into the `assets` skill. -->
 - Logo: {{LOGO}}
 - Fonts: {{FONTS}}
 - Images: {{IMAGES}}
