@@ -15,6 +15,7 @@ Conventions used in the blueprints:
 | Path | Becomes |
 |---|---|
 | `token-contract.md` + `token-contract.json` | The rule every merged token set must follow |
+| `blueprints/design-system/BRIEF.template.md` | `design-systems/<ds>/BRIEF.md`: the brand brief (input; the build warns while required sections are unfilled) |
 | `blueprints/design-system/DESIGN.template.md` | `design-systems/<ds>/DESIGN.md` |
 | `blueprints/design-system/tokens.template.json` | `design-systems/<ds>/tokens.json` |
 | `blueprints/design-system/ASSUMPTIONS.template.md` | Where each value came from and what is a guess |

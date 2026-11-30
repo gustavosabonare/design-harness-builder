@@ -18,6 +18,7 @@ core/                 Shared by every design system. Names no brand.
   output/             AGENTS.md template and tool bridges (Claude Code, Cursor, Gemini CLI)
 
 design-systems/<ds>/  Everything that belongs to ONE design system
+  BRIEF.md            The brand brief: the input everything else is written from (not shipped)
   DESIGN.md           Identity and base rules (Google DESIGN.md format)
   tokens.json         Base token values (DTCG, contract names)
   ASSUMPTIONS.md      Where each value came from (not shipped)
@@ -68,7 +69,7 @@ Fixed reading order for the AI: **PRODUCT → DESIGN (+ portal rules) → craft 
 ## Creating things
 
 ```bash
-# a new design system
+# a new design system: fill BRIEF.md first (with a reference URL, run extract/ too), then the rest from it
 mkdir -p design-systems/acme && cp core/blueprints/design-system/* design-systems/acme/   # drop ".template" and fill {{...}}
 # a new portal of a design system
 mkdir -p design-systems/acme/portals/tech && cp core/blueprints/portal/* design-systems/acme/portals/tech/

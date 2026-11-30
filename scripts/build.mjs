@@ -161,6 +161,22 @@ add('design/tokens.json', JSON.stringify(tokens, null, 2) + '\n');
 add('design/craft/anti-ai-slop.md', clean(read(P('core', 'craft', 'anti-ai-slop.md'))));
 add('design/craft/accessibility.md', clean(read(P('core', 'craft', 'accessibility.md'))));
 
+// ---------- brand brief (input, not shipped) ----------
+// design-systems/<ds>/BRIEF.md (blueprint: core/blueprints/design-system/BRIEF.template.md). Optional file; when it exists,
+// a "(required)" section that still holds {{...}} fields means the design system was built on guesses there.
+{
+  const briefFile = path.join(dsDir, 'BRIEF.md');
+  if (fs.existsSync(briefFile)) {
+    const brief = fs.readFileSync(briefFile, 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+    for (const sec of brief.split(/^## /m).slice(1)) {
+      const title = sec.split('\n')[0].trim();
+      if (/\(required\)/i.test(title) && /\{\{[^}]+\}\}/.test(sec)) {
+        warnings.push(`BRIEF.md: required section "${title.replace(/\s*\(required\)/i, '')}" still has unfilled fields; those values are assumptions`);
+      }
+    }
+  }
+}
+
 // ---------- text contrast ----------
 // Every `<x>-foreground` color is text on `<x>` (`foreground` on `background`); muted text and error text are also
 // checked on the page and card backgrounds. A brand group with `<g>-background` (e.g. brand.color.light-*) is a
