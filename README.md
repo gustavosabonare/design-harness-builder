@@ -20,7 +20,8 @@ core/                 Shared by every design system. Names no brand.
 design-systems/<ds>/  Everything that belongs to ONE design system
   BRIEF.md            The brand brief: the input everything else is written from (not shipped)
   DESIGN.md           Identity and base rules (Google DESIGN.md format)
-  tokens.json         Base token values (DTCG, contract names)
+  tokens.json         Base token values (DTCG, contract names), in the default color mode
+  modes/<mode>.json   Other color modes (e.g. dark): only the colors that change (optional)
   ASSUMPTIONS.md      Where each value came from (not shipped)
   assets.json         Logo, fonts and icon library (status real or placeholder); files in assets/
   components/<id>/    Component guidelines (COMPONENT.md: when to use, variants, states, content, a11y)
@@ -31,6 +32,7 @@ design-systems/<ds>/  Everything that belongs to ONE design system
   portals/<portal>/   One product/portal that uses the design system
     PRODUCT.md        Audience, tone of voice, sample content
     tokens.json       Only the overrides (e.g. a "slim" or "large" scale)
+    modes/<mode>.json Only the portal's color overrides for that mode (optional)
     RULES.md          Only the rules that change vs DESIGN.md
     assets.json       Only the asset overrides (e.g. the portal's own logo)
     components/<id>/  Portal-only component guidelines (or portal rules for a DS component)
@@ -60,6 +62,7 @@ The build merges three layers, from shared to specific: `core/` → `design-syst
 - **Assets:** the portal's `assets.json` is merged over the design system's (logo per variant, fonts per family, icons as a whole). Files (logo, `.woff2`, icon SVGs) are copied to `dist/<id>/design/assets/`; self-hosted fonts become `design/fonts.css` (`@font-face`), web fonts become `<head>` tags. All of it goes to the `assets` skill, which the stacks and skeletons follow for the brand slot, fonts and icons (Lucide when nothing else is declared). `status: placeholder` (the default for an `approximate` brand) tells the AI the identity is a stand-in; `real` means licensed files for this project. The build warns when a font token's family has no declared source. Blueprint: `blueprints/design-system/assets.template.json`. Brand files live in `design-systems/<ds>/assets/`, which is never committed.
 - **Templates:** each template in the harness is looked up in the portal, then the design system, then `core/templates/`.
 - **Component guidelines:** for each component id, `core/components/<extends>` (the baseline it names), then the design system's, then the portal's `COMPONENT.md` are joined into one `.agents/skills/components/<id>.md` (later layer wins), linked to the stack reference with the same file stem. The `components` skill indexes them; AGENTS.md tells the AI that the guideline wins over reference code. `harness.json` lists `components_without_guidelines` and the build prints an `INFO:` line for them. A reference whose first lines say `stack-only` (e.g. an HTML stylesheet layer) is exempt from the per-stack parity check.
+- **Color modes:** `tokens.json` is the default mode (`"$extensions": { "modes": { "default": "light" } }`); every other mode is `modes/<mode>.json` with only the colors that change (`color.*`, `brand.color.*`), merged design system → portal. All modes ship in **one** harness: the generated CSS has `:root` for the default and `.<mode>, [data-mode="<mode>"]` for each other mode (optionally following `prefers-color-scheme`), contrast is checked per mode, and AGENTS.md tells the AI to write pages once with tokens and switch the class on `<html>`. Two harnesses of one design system with the same portal and stack fail the build: a mode is never its own harness, portal or design system. A band tone (`brand.color.<tone>-*`, a dark hero on a light page) is a section, not a mode. See `core/token-contract.md`.
 - **Text contrast:** every `<x>-foreground` color is checked on `<x>`, plus muted and error text on the page and card backgrounds and on each brand band tone (`brand.color.<g>-background`/`-card`); alpha colors are composited. Below 4.5:1 the build warns (`--strict` fails); all ratios go to `harness.json` (`contrast`).
 - **Page templates:** the blueprint asks for a **Primary action** section (the one action, always visible and enabled in the first fold) and a **Width (desktop)** column per region, so no band ends as a lone narrow column.
 - **UX topics:** each `core/ux/<topic>.md` is joined with the design system's and the portal's `ux/<topic>.md` (later layer wins; a layer may add new topics) into the `ux` skill: an index with "Read when" per topic plus one file per topic, so the AI only loads what applies. UX is about behavior (tasks, states, flows); look stays in DESIGN.md. Blueprint: `blueprints/ux/UX.template.md`.

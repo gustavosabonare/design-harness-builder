@@ -26,7 +26,7 @@ In the app's `globals.css`:
 @import "../design/tokens.css"; /* adjust the relative path */
 ```
 
-Then **delete** the `:root { ... }`, `.dark { ... }`, `@theme inline { ... }` and `@layer base { ... }` blocks that `shadcn init` created: they use the same names and would override the brand.
+Then **delete** the `:root { ... }`, `.dark { ... }`, `@theme inline { ... }` and `@layer base { ... }` blocks that `shadcn init` created: they use the same names and would override the brand (the harness file already holds the `.dark` block when the design system has a dark mode).
 
 | Token | Class |
 |---|---|
@@ -76,6 +76,21 @@ When installing `Button`, adjust the `cva` in `components/ui/button.tsx` once, u
 
 Arbitrary values (`h-[52px]`) are only accepted inside `components/ui/`, never in pages.
 
+## Color modes
+
+If `design/tokens.json` lists modes (`$extensions.modes`, e.g. light and dark), they are all in this harness and
+`design/tokens.css` already switches them: the same token names get other values under `class="dark"` (or
+`data-mode="dark"`) on `<html>`. So:
+
+- Write every page once, with tokens only. Never pick colors per mode and never use `dark:` for colors.
+- To switch, set the class (or `data-mode`) on `<html>`; a block that must stay in one mode carries the class itself.
+- `dark:` (or `light:`) is allowed only for things that are not colors: swapping the logo variant from the `assets`
+  skill, or an image made for that mode.
+- Check every page in every mode before you finish.
+
+A **band tone** (`brand.color.<tone>-*`, e.g. a dark hero on a light page) is not a mode: it is a section of the page
+and stays the same in every mode unless the mode file changes its colors too.
+
 ## Code patterns
 
 - TypeScript components with typed props; `cn()` from `@/lib/utils` to merge classes.
@@ -100,7 +115,7 @@ Implementation of the `ux` skill's `interaction`, `motion` and `performance` top
 - Tailwind palette colors (`bg-gray-100`, `text-zinc-500`…), hex, `rgb()`, `style={{ color: ... }}`.
 - Other UI libraries (MUI, Chakra, Ant, DaisyUI) or icon libraries other than the one in the `assets` skill.
 - Logos, fonts or images taken from anywhere other than the `assets` skill.
-- `dark:` and dark mode, unless explicitly requested.
+- `dark:` color utilities, a theme provider that sets colors, or a mode built by hand: modes come from the tokens (see "Color modes"). A provider that only toggles the class on `<html>` (e.g. `next-themes` with `attribute="class"`) is fine.
 - Editing `design/tokens.css` by hand.
 
 ## Verification

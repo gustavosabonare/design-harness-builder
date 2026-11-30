@@ -17,6 +17,7 @@ It reads the intake pages and their stylesheets (no browser needed) and records:
 |---|---|
 | UI framework and platform | Fingerprints in the CSS and markup: Tailwind, Bootstrap, MUI, Material 3, Chakra, Ant, Radix, Carbon, Spectrum, Polaris, Fluent, Vuetify...; Next.js, Nuxt, WordPress, AEM, VTEX, own web components |
 | CSS variables | How many, and the prefixes used often (e.g. `--acme-color-`): a brand-prefixed set is the brand's own token layer |
+| Color modes | Blocks that re-declare CSS variables under `.dark`, `[data-theme=...]`, `[data-mode=...]` or `@media (prefers-color-scheme: dark)`: the site has more than one color mode |
 | Fonts | Font services (Google Fonts, Adobe Fonts, fonts.com...) and `@font-face` families: the first hint of licensing |
 | Links on the pages | Links whose text or address says design system, styleguide, Storybook, Figma, brand guide, press kit, logo, GitHub or npm |
 | Well-known places | `/design-system`, `/styleguide`, `/storybook`, `/brand`, `/press`... and `design.`, `storybook.`, `brand.` subdomains |

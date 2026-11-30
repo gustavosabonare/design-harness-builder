@@ -34,7 +34,9 @@ snapshots, lockfiles, minified and generated folders, and says what it skipped. 
 3. Picks the **reading budget**: at most 25 files, in a fixed order (tokens, theme, styles, fonts, components, shell,
    stories, docs, logo), with a cap per category (8 token files, 3 theme, 2 styles, 2 fonts, 1 file per component kind,
    3 shell, 2 stories, 3 docs, 1 logo).
-4. Lists the categories where it found nothing, and how to see the repository rendered (its `dev` or `storybook`
+4. Detects **color modes**: CSS blocks under `.dark`, `[data-theme=...]`, `prefers-color-scheme`, and token or theme files
+   named after a mode (`tokens/dark.json`, `themes/light.ts`). Read the mode files like token files.
+5. Lists the categories where it found nothing, and how to see the repository rendered (its `dev` or `storybook`
    script).
 
 Read `repo.md`. If the kind is wrong or a limit was hit, re-run on the right sub-folder.
@@ -78,9 +80,9 @@ Use exactly these sections. Under 120 lines. Quote the file for every fact.
 # Repository findings: <brand>
 
 ## Tokens
-| Name in the repository | Value | Kind (primitive / semantic) | Likely contract role | File |
-|---|---|---|---|---|
-<only semantic tokens and the primitives they point to; at most 40 rows. "Likely contract role" uses core/token-contract.md names, or "-">
+| Name in the repository | Value | Kind (primitive / semantic) | Likely contract role | Mode | File |
+|---|---|---|---|---|---|
+<only semantic tokens and the primitives they point to; at most 40 rows. "Likely contract role" uses core/token-contract.md names, or "-". "Mode": default, or the mode name when the value only applies there (dark...)>
 
 ## Components
 | Component | Variants | Sizes | States | File |

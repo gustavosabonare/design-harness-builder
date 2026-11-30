@@ -47,6 +47,22 @@ A brand may not have them, but **if it does, it uses this name**. Templates may 
 
 Anything only that brand has goes under `brand.*` (e.g. `brand.color.volt`). Templates and craft **never** reference `brand.*`; only that brand's own DESIGN.md may.
 
+## Color modes (light, dark...)
+
+A design system may have more than one color mode. Same token names, other values; one harness ships them all.
+
+- `tokens.json` holds every token in the **default** mode and names it: `"$extensions": { "modes": { "default": "light" } }`.
+  Optional: `"follow-system": true` (with no class on `<html>`, the system preference picks the mode) and `"scheme"`
+  (`light` or `dark`, for `color-scheme`; worked out from `color.background` when left out).
+- Every other mode is `modes/<mode>.json` next to `tokens.json` (a portal may add its own `modes/<mode>.json`, merged
+  over it), with **only the colors that change**: `color.*` and `brand.color.*` names that already exist in
+  `tokens.json`. Type, radius, spacing and motion never change with the mode.
+- The build checks contrast in every mode, and generates `:root` (default) plus `.<mode>, [data-mode="<mode>"]` blocks.
+- A mode is **never** a separate harness, portal or design system: two harnesses of one design system with the same
+  portal and stack fail the build. A harness can keep a subset with `"modes": ["light"]`.
+- A **band tone** (`brand.color.<tone>-background`, `-foreground`...) is a section of a page in another tone (a dark
+  hero on a light site). It is not a mode: it exists in every mode, and a mode file may change its colors.
+
 ## How each token becomes code
 
 The stack decides. In the React + shadcn + Tailwind v4 stack:

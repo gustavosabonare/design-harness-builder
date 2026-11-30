@@ -1,0 +1,45 @@
+{
+  "$description": "MODEL: becomes design-systems/<ds>/modes/<mode>.json (e.g. dark.json). Only the COLORS that change in this mode, with the same names as tokens.json (color.* and brand.color.*); everything else comes from tokens.json. Every pair of foreground/background must still reach 4.5:1: the build checks each mode.",
+  "color": {
+    "background": {
+      "$type": "color",
+      "$value": "{{HEX}}"
+    },
+    "foreground": {
+      "$type": "color",
+      "$value": "{{HEX}}"
+    },
+    "card": {
+      "$type": "color",
+      "$value": "{{HEX}}"
+    },
+    "card-foreground": {
+      "$type": "color",
+      "$value": "{{HEX}}"
+    },
+    "popover": {
+      "$type": "color",
+      "$value": "{{HEX}}"
+    },
+    "popover-foreground": {
+      "$type": "color",
+      "$value": "{{HEX}}"
+    },
+    "muted": {
+      "$type": "color",
+      "$value": "{{HEX}}"
+    },
+    "muted-foreground": {
+      "$type": "color",
+      "$value": "{{HEX}}"
+    },
+    "border": {
+      "$type": "color",
+      "$value": "{{HEX}}"
+    },
+    "input": {
+      "$type": "color",
+      "$value": "{{HEX}}"
+    }
+  }
+}

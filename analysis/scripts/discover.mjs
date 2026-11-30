@@ -14,6 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { args, dsId, exDir, needIntake, readJSON, writeJSON, writeFile, today, ROOT } from './lib/common.mjs';
+import { detectModes, describeModes } from './lib/modes.mjs';
 
 const { pos, opt } = args();
 const ds = dsId(pos, 'discover.mjs');
@@ -155,6 +156,7 @@ const css = cssBodies.join('\n');
 const html = htmlBodies.join('\n');
 for (const m of css.matchAll(/(--[A-Za-z0-9_-]+)\s*:/g)) varNames.set(m[1], (varNames.get(m[1]) || 0) + 1);
 site.cssVars.total = varNames.size;
+site.modes = detectModes(css); // color modes the site's CSS declares (.dark, [data-theme], prefers-color-scheme)
 {
   // the prefix a brand uses for its own tokens: first segment(s) shared by many variables
   const pre = new Map();
@@ -282,6 +284,7 @@ L.push(`- Stylesheets: ${site.stylesheets.length} (${site.stylesheets.filter((s)
 L.push(`- CSS custom properties: ${site.cssVars.total}${site.cssVars.prefixes.length ? `; prefixes ${site.cssVars.prefixes.map((p) => `\`${p.prefix}\` ×${p.count}`).join(', ')}` : ''}`);
 L.push(`- UI framework: ${site.frameworks.map((f) => `${f.label} (${f.evidence})`).join('; ') || 'none recognized'}`);
 L.push(`- Platform: ${site.platforms.map((p) => `${p.label}${p.evidence ? ` (${p.evidence})` : ''}`).join('; ') || 'none recognized'}`);
+L.push(`- Color modes in the CSS: ${describeModes(site.modes) || 'none (one mode)'}`);
 L.push(`- Fonts: ${site.fonts.map((f) => f.label).join('; ') || 'no font service seen'}${site.fontFaces?.length ? `; @font-face families: ${site.fontFaces.join(', ')}` : ''}`);
 if (site.componentPrefixes?.length) L.push(`- Component library prefix: ${site.componentPrefixes.map((p) => `\`<${p.prefix}-*>\` (${p.count} kinds)`).join(', ')}: search for it by name`);
 L.push(`- npm: ${npm.searched ? `${npm.packages.length} package(s) carry the brand name${npm.packages.length ? ': ' + npm.packages.map((p) => `\`${p.name}\``).join(', ') : ''}` : 'not searched'}`, '');

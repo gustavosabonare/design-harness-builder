@@ -1,5 +1,5 @@
 {
-  "$comment": "MODEL: one file per harness at design-systems/<ds>/harnesses/<id>.json. A harness picks one portal of its design system, one stack from core/stacks, the skeletons (page shells) and the page templates to include.",
+  "$comment": "MODEL: one file per harness at design-systems/<ds>/harnesses/<id>.json. A harness picks one portal of its design system, one stack from core/stacks, the skeletons (page shells) and the page templates to include. Every color mode of the design system (tokens.json + modes/*.json) ships in the same harness: never make one harness per mode (add \"modes\": [\"light\"] only to ship a subset).",
   "id": "{{HARNESS_ID}}",
   "name": "{{HARNESS_NAME}}",
   "version": "0.1.0",

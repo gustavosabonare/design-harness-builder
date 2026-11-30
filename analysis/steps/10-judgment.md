@@ -18,6 +18,13 @@ Fill only what `check.mjs` lists:
   real navigation and footer items. Do not write a `.tsx` shell: the build generates the React component and the
   self-contained `shells/<id>.html` from this file.
 - One reference per component guideline that names a `reference:` (`references/<stack>/<stem>.*`).
+- **Color modes.** When the report's T12 says a mode was seen, write `modes/<mode>.json` (blueprint
+  `blueprints/design-system/modes/mode.template.json`) with only the colors that change, under the same contract names
+  as `tokens.json`, and set `"$extensions": { "modes": { "default": "<mode of tokens.json>" } }` in `tokens.json`
+  (`"follow-system": true` when the site follows `prefers-color-scheme`). Take the values from the mode's CSS block
+  (`sources.json` → `site.modes`, or the repository's mode files), matching each variable to the token whose default
+  value comes from the same variable in `mapping.json`; check them against `capture-dark/` screenshots when you have
+  them. Every mode goes in the **same** harness: never add a harness, portal or design system for a mode.
 - When a value changes after the analysis (e.g. a contrast fix), update `tokens.json` **and** its row in
   `ASSUMPTIONS.md`; `check.mjs` verifies the pair.
 

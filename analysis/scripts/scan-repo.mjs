@@ -11,6 +11,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { args, dsId, exDir, needIntake, readJSON, writeJSON, writeFile, today, fail, ROOT } from './lib/common.mjs';
+import { detectModes, mergeModes, describeModes } from './lib/modes.mjs';
 
 const { pos, opt } = args();
 const ds = dsId(pos, 'scan-repo.mjs');
@@ -68,6 +69,8 @@ const routeDirs = files.filter((f) => /(^|\/)(pages|routes|views|screens|scenes)
 const KEY_COMPONENTS = ['button', 'input|text-?field|textfield', 'select|dropdown', 'card', 'checkbox|radio|switch|toggle', 'modal|dialog', 'badge|tag|chip', 'header|navbar|nav-?bar|top-?bar|app-?bar', 'footer', 'layout|app-?shell|shell|sidebar'];
 const cats = { tokens: [], theme: [], styles: [], fonts: [], components: [], shell: [], stories: [], assets: [], docs: [] };
 const add = (cat, f, score, why) => cats[cat].push({ file: f.rel, score, why, size: f.size });
+const modeHits = []; // color modes: CSS blocks per mode, and token/theme files named after a mode
+const modeFiles = [];
 const fontFiles = files.filter((f) => /\.(woff2?|ttf|otf)$/i.test(f.name));
 const svgs = files.filter((f) => /\.svg$/i.test(f.name));
 for (const f of files) {
@@ -77,6 +80,8 @@ for (const f of files) {
   const gen = txt && generated(txt);
   // tokens: token files, Style Dictionary / Tokens Studio sources, CSS or SCSS full of variables
   if (isText) {
+    if (/\.(css|scss|sass|less)$/i.test(f.name) && /dark|light|prefers-color-scheme|data-(theme|mode)/i.test(txt)) { const d = detectModes(txt); if (d.modes.length || d.media.length) modeHits.push(d); }
+    if (/\.(json|[cm]?[jt]s|css|scss|ya?ml)$/i.test(f.name) && /(^|\/)(tokens?|themes?|design-?tokens?|colou?rs?|modes?)(\/|$)/i.test(low) && /(^|[\/._-])(dark|light|night|day)([\/._-]|$)/i.test(low)) modeFiles.push(rel);
     // DTCG ($value + $type), or the older value + type format inside a token-named path
     const dtcg = /\.json$/i.test(f.name) && /"\$value"\s*:/.test(txt) && /"\$type"\s*:/.test(txt);
     const legacyTokens = /\.json$/i.test(f.name) && /(^|\/)(design-?tokens?|tokens?)(\/|\.|-|_)/i.test(low) && /"value"\s*:/.test(txt) && /"type"\s*:/.test(txt);
@@ -190,7 +195,7 @@ const out = {
   stack: STACK, packages: pkgs.map((p) => ({ file: p.rel, name: p.json.name || null })).slice(0, 20), monorepo: pkgs.length > 1 && !!(rootPkg.workspaces || files.some((f) => /^(pnpm-workspace\.yaml|lerna\.json|nx\.json|turbo\.json)$/.test(f.rel))),
   render: { how: run, note: 'Run it locally only with the owner\'s ok; then add the localhost URLs to intake.json pages and capture them (step 3): measured values come from the rendered result.' },
   counts: { files: files.length, stories: stories.length, svg: svgs.length, fontFiles: fontFiles.length, routes: routeDirs, skippedDirs: Object.fromEntries(skipped) },
-  limitHit, multipleThemes: multi, candidates: cats, budget,
+  limitHit, multipleThemes: multi, modes: { ...mergeModes(modeHits), files: modeFiles.slice(0, 12) }, candidates: cats, budget,
 };
 writeJSON(outFile, out);
 
@@ -200,6 +205,7 @@ L.push(`- Folder: \`${repo}\``, `- Kind: **${kind}**${dsSignals.length ? ` (desi
 L.push(`- Stack: ${STACK.join(', ') || 'not recognized'}${out.monorepo ? ' · monorepo' : ''}`);
 L.push(`- Scanned ${files.length} files (skipped: ${[...skipped.keys()].slice(0, 10).join(', ') || 'nothing'})${limitHit ? `; **limit hit: ${limitHit}** (pass a sub-folder or raise the limit)` : ''}`);
 L.push(`- ${stories.length} stories, ${svgs.length} SVG files, ${fontFiles.length} font files${fontFiles.length ? ` (${[...new Set(fontFiles.map((f) => path.posix.dirname(f.rel)))].slice(0, 3).join(', ')})` : ''}`);
+L.push(`- Color modes: ${[describeModes(out.modes), modeFiles.length && `mode files: ${modeFiles.slice(0, 4).map((f) => `\`${f}\``).join(', ')}${modeFiles.length > 4 ? ' ...' : ''}`].filter(Boolean).join('; ') || 'none found (one mode)'}`);
 if (multi) L.push(`- **Several themes or brands side by side**: ${multi.count} folders match \`${multi.pattern}\` (${multi.folders.slice(0, 8).join(", ")}${multi.count > 8 ? " ..." : ""}). Only \`${multi.folders[0]}\` is in the budget: re-run on the folder of the brand you are analyzing.`);
 L.push(`- To see it rendered: ${run}`, "");
 L.push(`## Reading budget (${budget.length} files, read in this order)`, '', '| # | File | Category | Why | Read | Status |', '|---|---|---|---|---|---|');

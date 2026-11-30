@@ -32,6 +32,7 @@ On conflict: **PRODUCT > DESIGN > skeleton > template > component guideline > st
 - Use the components listed in the stack skill. Do not recreate components.
 - Before using or building a component, read its guideline in the `components` skill. Follow it even when reference code seems to do otherwise.
 {{SKELETON_RULE}}
+{{MODES_RULE}}
 - Every view that loads or saves data has its loading, empty and error states (skill `ux`, topic `states`).
 - Run the `review-page` skill before saying you are done.
 

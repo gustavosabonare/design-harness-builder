@@ -44,6 +44,16 @@ Contrast fixes change only the OKLab lightness (hue and chroma kept; chroma redu
 | Kind | Design system when 2+ of: a token build tool, 2+ token files, 10+ stories, a package name with design-system/tokens/ui/components, a published library with < 5 routes, and at least as many as the application signals; application when it has 5+ route files, an application framework or a `dev` script. |
 | Re-runs | `status` and `notes` of budget files, and files the agent added (`added: true`), are kept. |
 
+## Color modes (lib/modes.mjs, used by discover.mjs and scan-repo.mjs)
+
+| What | Rule |
+|---|---|
+| Mode block | A CSS block that declares 3+ custom properties under a mode selector: `.dark`/`.light`, `.theme-<x>`/`.mode-<x>`, `[data-theme=<x>]`, `[data-mode=<x>]`, `[data-color-mode=<x>]`, `[data-color-scheme=<x>]`, `[data-bs-theme=<x>]`, `[data-mui-color-scheme=<x>]`. The mode name is `<x>`; the largest block per name is kept. |
+| System mode | An `@media (prefers-color-scheme: dark\|light)` block with 3+ custom properties. |
+| Mode files (repository) | A token, theme, color or mode file whose path has `dark`, `light`, `night` or `day` as a segment. |
+| Dark capture | `capture.mjs --color-scheme=dark` emulates the system preference and writes `capture-dark/` and `*-dark-*.png`: evidence only, never mapped automatically. |
+| Report (T12) | ✅ when the design system has `modes/*.json`; ❌ when a mode was seen (site CSS, repository, dark capture) and there is no mode file; ➖ otherwise. |
+
 ## capture.js (step 3)
 
 | What | Rule |

@@ -16,6 +16,18 @@ node analysis/scripts/capture.mjs acme
 It opens each page at each viewport, waits until the text stops changing, scrolls to the end so lazy sections render,
 runs `capture.js` and saves `capture/<page>@<width>.json` plus a first-fold and a full-page screenshot.
 
+## A second color mode
+
+When step 2 or 2b found a dark (or light) mode that follows the system preference, capture it too:
+
+```bash
+node analysis/scripts/capture.mjs acme --color-scheme=dark
+```
+
+It writes `capture-dark/` and `screenshots/*-dark-*.png`. These are evidence for step 10 (`modes/dark.json`); the
+analysis (steps 4 to 6) runs on the default mode only. A mode switched by a toggle (a class set by a button) is not
+reached this way: read its values from the CSS block that step 2 found.
+
 ## Manual (no install)
 
 Open each page at the viewport width (DevTools device toolbar, or the Claude app's built-in browser), wait until the

@@ -29,7 +29,7 @@ a blocking decision, a required token without a value).
 | Section | Items |
 |---|---|
 | Sources | S1 live site captured · S2 web searches run · S3 references reviewed · S4 code the brand ships · S5 official documents · S6 UI framework or platform · S7 brand brief |
-| Tokens | T1 core colors · T2 status colors · T3 font families · T4 type scale · T5 radius · T6 spacing · T7 shadows · T8 layout · T9 motion · T10 brand-only colors · T11 text contrast |
+| Tokens | T1 core colors · T2 status colors · T3 font families · T4 type scale · T5 radius · T6 spacing · T7 shadows · T8 layout · T9 motion · T10 brand-only colors · T11 text contrast · T12 color modes |
 | Interpretation | I1 theme · I2 density · I3 fonts and licenses · I4 buttons · I5 cards · I6 form fields · I7 header and navigation · I8 footer · I9 page bands · I10 decisions answered · I11 interpretation written · I12 component list · I13 page templates · I14 known gaps |
 | Brand rules a page cannot show | R1 logo files · R2 tone of voice · R3 imagery and iconography · R4 color usage rules · R5 legal and accessibility constraints |
 

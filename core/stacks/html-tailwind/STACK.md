@@ -71,6 +71,21 @@ Composite pieces (e.g. product card) follow the files in this skill's `reference
 
 The look of the component classes comes from the tokens (and, when the design system supplies one, its `stack-only` stylesheet layer). If a page needs another look, it is a missing variant: say so, do not restyle `.btn` with utilities in the page.
 
+## Color modes
+
+If `design/tokens.json` lists modes (`$extensions.modes`, e.g. light and dark), they are all in this harness and
+`design/tailwind-theme.js` already switches them: the same token names get other values under `class="dark"` (or
+`data-mode="dark"`) on `<html>`. So:
+
+- Write every page once, with tokens only. Never pick colors per mode and never use `dark:` for colors.
+- To switch, set the class (or `data-mode`) on `<html>`; a block that must stay in one mode carries the class itself.
+- `dark:` (or `light:`) is allowed only for things that are not colors: swapping the logo variant from the `assets`
+  skill, or an image made for that mode.
+- Check every page in every mode before you finish.
+
+A **band tone** (`brand.color.<tone>-*`, e.g. a dark hero on a light page) is not a mode: it is a section of the page
+and stays the same in every mode unless the mode file changes its colors too.
+
 ## Code patterns
 
 - Semantic HTML first: `header`, `nav`, `main` (one), `section` with a heading, `footer`, `button` for actions, `a` for navigation.
@@ -87,7 +102,7 @@ The look of the component classes comes from the tokens (and, when the design sy
 - `<style>` blocks or page CSS files that restyle the component classes; `@apply` in pages.
 - Other CSS frameworks (Bootstrap, Bulma, DaisyUI), UI kits, icon fonts, icon sets other than the one in the `assets` skill, jQuery, Alpine.
 - Logos, fonts or images taken from anywhere other than the `assets` skill.
-- `dark:` and dark mode, unless explicitly requested.
+- `dark:` color utilities, or a mode built by hand: modes come from the tokens (see "Color modes").
 - Editing `design/tailwind-theme.js` by hand.
 
 ## Verification

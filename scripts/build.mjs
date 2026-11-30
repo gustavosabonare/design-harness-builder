@@ -117,6 +117,65 @@ for (const k of flat.keys()) {
 }
 if (new RegExp(PLACEHOLDER.source).test(JSON.stringify(tokens))) errors.push(`tokens of ${harness.design_system}/${harness.portal} still have {{...}}`);
 
+// ---------- color modes ----------
+// tokens.json holds the default mode; `$extensions.modes.default` names it (e.g. "light"). Every other mode is
+// modes/<mode>.json in the design system (and optionally in the portal, merged over it) with ONLY the colors that change
+// (color.* and brand.color.*, names that exist in tokens.json). All modes ship in the same harness: a mode is never a
+// harness, a portal or a design system of its own. A harness may keep a subset with "modes": ["light"].
+const flatten = (node) => {
+  const m = new Map();
+  (function walk(n, prefix) {
+    for (const [k, v] of Object.entries(n)) {
+      if (k.startsWith('$')) continue;
+      const key = prefix ? `${prefix}.${k}` : k;
+      if (v && typeof v === 'object' && '$value' in v) m.set(key, v);
+      else if (v && typeof v === 'object') walk(v, key);
+    }
+  })(node, '');
+  return m;
+};
+const modeCfg = { ...(dsTokens.$extensions?.modes ?? {}), ...(portalTokens.$extensions?.modes ?? {}) };
+const modeDirs = [path.join(dsDir, 'modes'), path.join(portalDir, 'modes')];
+const modeNames = [...new Set(modeDirs.filter((d) => fs.existsSync(d)).flatMap((d) => fs.readdirSync(d).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5))))].sort();
+const defaultMode = modeCfg.default ?? null;
+const modes = []; // { name, scheme, tokens: Map of overrides, flat: Map of all tokens in that mode }
+const schemeOf = (map) => {
+  const v = String(map.get('color.background')?.$value ?? '');
+  const m = v.match(/^#([0-9a-f]{6})/i);
+  if (!m) return null;
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16) / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.18 ? 'dark' : 'light';
+};
+if (modeNames.length) {
+  if (!defaultMode) errors.push(`modes/ has ${modeNames.join(', ')}: name the mode of tokens.json in its "$extensions": { "modes": { "default": "light" } }`);
+  if (modeNames.includes(defaultMode)) errors.push(`modes/${defaultMode}.json: "${defaultMode}" is the default mode, its values belong in tokens.json`);
+  const wanted = harness.modes ?? [defaultMode, ...modeNames];
+  for (const m of wanted) if (m !== defaultMode && !modeNames.includes(m)) errors.push(`harness "modes" lists "${m}", but there is no modes/${m}.json`);
+  if (harness.modes && !harness.modes.includes(defaultMode)) errors.push(`harness "modes" must include the default mode "${defaultMode}" (tokens.json)`);
+  for (const name of modeNames.filter((n) => n !== defaultMode && wanted.includes(n))) {
+    const [dsF, ptF] = modeDirs.map((d) => path.join(d, `${name}.json`));
+    const over = merge(fs.existsSync(dsF) ? JSON.parse(read(dsF)) : {}, fs.existsSync(ptF) ? JSON.parse(read(ptF)) : {});
+    const o = flatten(over);
+    for (const k of o.keys()) {
+      if (!/^(brand\.)?color\./.test(k)) errors.push(`modes/${name}.json: only colors change between modes (color.*, brand.color.*), not ${k}`);
+      else if (!flat.has(k)) errors.push(`modes/${name}.json: ${k} is not in tokens.json (a mode changes existing tokens; add it to tokens.json first)`);
+    }
+    if (new RegExp(PLACEHOLDER.source).test(JSON.stringify(over))) errors.push(`modes/${name}.json still has {{...}}`);
+    const all = new Map(flat);
+    for (const [k, v] of o) all.set(k, v);
+    modes.push({ name, tokens: o, flat: all, scheme: over.$extensions?.scheme ?? schemeOf(all) });
+  }
+} else if (harness.modes && harness.modes.length > 1) errors.push(`harness "modes" lists ${harness.modes.join(', ')}, but the design system has no modes/ folder`);
+const defaultScheme = modeCfg.scheme ?? schemeOf(flat);
+const modeOpts = modes.length ? { defaultMode, defaultScheme, followSystem: !!modeCfg['follow-system'], modes: modes.map(({ name, scheme, tokens: t }) => ({ name, scheme, tokens: t })) } : {};
+if (modes.length) tokens.$extensions = { ...(tokens.$extensions ?? {}), modes: { default: defaultMode, scheme: defaultScheme, 'follow-system': !!modeCfg['follow-system'], others: Object.fromEntries(modes.map((m) => [m.name, (() => { const o = {}; for (const [k, v] of m.tokens) o[k] = v.$value; return o; })()])) } };
+// one harness per portal and stack: a second one that only differs by mode is the mistake modes/ replaces
+for (const h of allHarnesses().filter((x) => x.ds === harness.design_system && x.id !== harness.id)) {
+  let other; try { other = JSON.parse(fs.readFileSync(h.file, 'utf8')); } catch { continue; }
+  if (other.portal === harness.portal && other.stack === harness.stack) errors.push(`harnesses "${harness.id}" and "${h.id}" share portal "${harness.portal}" and stack "${harness.stack}": light and dark (or any color mode) go in modes/ of ONE harness, not in two`);
+}
+if (/(^|-)(dark|light)(-|$)/.test(harness.id) && !modes.length) warnings.push(`harness id "${harness.id}" names a color mode: modes belong in design-systems/${harness.design_system}/modes/, inside one harness`);
+
 // ---------- DESIGN.md with token frontmatter (Google DESIGN.md format) ----------
 const design = frontmatter(read(path.join(dsDir, 'DESIGN.md')));
 const rulesFile = path.join(portalDir, 'RULES.md');
@@ -185,11 +244,11 @@ add('design/craft/accessibility.md', clean(read(P('core', 'craft', 'accessibilit
 // checked on the page and card backgrounds. A brand group with `<g>-background` (e.g. brand.color.light-*) is a
 // band tone: its foreground, muted-foreground and destructive are checked on `<g>-background` and `<g>-card`.
 // Colors with alpha are composited (background over the page background, text over its background).
-// WCAG AA for body text: 4.5:1. Below it the build warns (--strict fails).
+// WCAG AA for body text: 4.5:1. Below it the build warns (--strict fails). Checked in every color mode.
 const contrastChecks = [];
-{
+for (const [modeName, F] of [[modes.length ? defaultMode : null, flat], ...modes.map((m) => [m.name, m.flat])]) {
   const hex = (key) => {
-    const v = flat.get(key)?.$value;
+    const v = F.get(key)?.$value;
     const m = typeof v === 'string' && v.trim().match(/^#([0-9a-f]{3,8})$/i);
     if (!m) return null;
     let h = m[1];
@@ -206,8 +265,8 @@ const contrastChecks = [];
   };
   const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
   const pairs = new Map(); // "fg|bg" -> [fgKey, bgKey, pageKey]
-  const pair = (fg, bg, page = 'color.background') => { if (flat.has(fg) && flat.has(bg)) pairs.set(`${fg}|${bg}`, [fg, bg, page]); };
-  const colorKeys = [...flat.keys()].filter((k) => flat.get(k).$type === 'color' || /^#/.test(String(flat.get(k).$value)));
+  const pair = (fg, bg, page = 'color.background') => { if (F.has(fg) && F.has(bg)) pairs.set(`${fg}|${bg}`, [fg, bg, page]); };
+  const colorKeys = [...F.keys()].filter((k) => F.get(k).$type === 'color' || /^#/.test(String(F.get(k).$value)));
   for (const k of colorKeys.filter((k) => k.startsWith('color.'))) {
     const name = k.slice(6);
     if (name === 'foreground') pair(k, 'color.background');
@@ -231,8 +290,8 @@ const contrastChecks = [];
     if (!f || !b) continue;
     const solidBg = b.a < 1 ? over(b, pg.a < 1 ? over(pg, { r: 255, g: 255, b: 255, a: 1 }) : pg) : b;
     const r = Math.round(ratio(f.a < 1 ? over(f, solidBg) : f, solidBg) * 100) / 100;
-    contrastChecks.push({ text: fg, on: bg, ratio: r, pass: r >= 4.5 });
-    if (r < 4.5) warnings.push(`contrast: ${fg} on ${bg} is ${r}:1 (needs 4.5:1 for text)`);
+    contrastChecks.push({ ...(modeName ? { mode: modeName } : {}), text: fg, on: bg, ratio: r, pass: r >= 4.5 });
+    if (r < 4.5) warnings.push(`contrast${modeName ? ` (${modeName} mode)` : ''}: ${fg} on ${bg} is ${r}:1 (needs 4.5:1 for text)`);
   }
 }
 
@@ -302,7 +361,7 @@ for (const [r, src] of assets.files) copies.set(r, src);
 // shell wrapped in a generated component. Source: the skeleton's html-tailwind reference (see scripts/shell.mjs).
 const shells = {};
 {
-  const css = themeCss(flat);
+  const css = themeCss(flat, modeOpts);
   const cssDirs = [dsDir, portalDir].map((d) => path.join(d, 'references', 'html-tailwind'));
   for (const [s, dir] of skeletonDirs) {
     const r = await buildShell({
@@ -457,7 +516,7 @@ const stackFiles = [];
 const generator = path.join(stackDir, 'generator.mjs');
 if (fs.existsSync(generator)) {
   const { generate } = await import(pathToFileURL(generator).href);
-  for (const { path: p, content } of generate(flat)) {
+  for (const { path: p, content } of generate(flat, modeOpts)) {
     add(p, content);
     stackFiles.push(p);
   }
@@ -487,6 +546,9 @@ const vars = {
   SKELETON_RULE: defaultSkeleton
     ? '- Wrap every page in the skeleton shell, used exactly as the skill ships it. Never draw, rewrite or convert your own header, navigation, sidebar or footer.'
     : '',
+  MODES_RULE: modes.length
+    ? `- Color modes: ${[defaultMode, ...modes.map((m) => m.name)].map((m) => `\`${m}\``).join(', ')} (default \`${defaultMode}\`). Pages use the same tokens in every mode; the values switch with \`class="<mode>"\` or \`data-mode="<mode>"\` on \`<html>\`${modeCfg['follow-system'] ? ' (with no class, the system preference picks the mode)' : ''}. Never write mode-specific colors or \`${modes[0].name}:\` color utilities; check every page in every mode.`
+    : '',
   STACK_FILES: [
     ...stackFiles.map((c) => `| \`${c}\` | Generated by the stack from the tokens. Do not edit. |`),
     ...(out.has('design/fonts.css') ? ['| `design/fonts.css` | Generated from assets.json (self-hosted fonts). Do not edit. |'] : []),
@@ -515,6 +577,7 @@ add('harness.json', JSON.stringify({
   components: [...compIds].sort(),
   ux_topics: [...uxIds].sort(),
   components_without_guidelines: componentsWithoutGuidelines,
+  modes: modes.length ? { default: defaultMode, others: modes.map((m) => m.name), follow_system: !!modeCfg['follow-system'] } : null,
   contrast: contrastChecks,
   templates: Object.fromEntries(templateDirs.map(([t, d]) => [t, path.relative(ROOT, d).split(path.sep).join('/')])),
   brand_status: design.data.status ?? 'official',

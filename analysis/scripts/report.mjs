@@ -118,6 +118,20 @@ if (!mapping) {
       weak.length ? 'confirm against an official source or a screenshot; record the answer in ASSUMPTIONS.md' : '');
   }
   const low = (mapping.contrast || []).filter((c) => c.ratio < 4.5);
+  {
+    // T12: color modes seen in the site's CSS, the repository, or a dark capture, against modes/ in the design system
+    const seen = [];
+    const sm = sources?.site?.modes;
+    if (sm && (sm.modes.length || sm.media.length)) seen.push(`site CSS: ${[...sm.modes.map((m) => m.name), ...sm.media.map((m) => 'system ' + m.scheme)].join(', ')}`);
+    const R = opt(exDir(ds, 'repo.json'));
+    if (R?.modes && (R.modes.modes?.length || R.modes.media?.length || R.modes.files?.length)) seen.push(`repository: ${[...(R.modes.modes || []).map((m) => m.name), ...(R.modes.media || []).map((m) => 'system ' + m.scheme), ...(R.modes.files || []).slice(0, 2)].join(', ')}`);
+    for (const sc of ['dark', 'light']) if (fs.existsSync(exDir(ds, `capture-${sc}`))) seen.push(`${sc} capture (capture-${sc}/)`);
+    const modesDir = P('design-systems', ds, 'modes');
+    const files = fs.existsSync(modesDir) ? fs.readdirSync(modesDir).filter((f) => f.endsWith('.json')) : [];
+    if (files.length) item('T12', 'Color modes (light, dark...)', 'found', `modes/: ${files.join(', ')}${seen.length ? `; seen in ${seen.join('; ')}` : ''}`);
+    else if (seen.length) item('T12', 'Color modes (light, dark...)', 'missing', `seen in ${seen.join('; ')}, but the design system has no modes/ file`, 'write modes/<mode>.json with the colors that change (step 10); one harness ships every mode');
+    else item('T12', 'Color modes (light, dark...)', 'n/a', 'one mode: no mode selector or color-scheme block in the CSS, no mode files in the repository');
+  }
   item('T11', 'Text contrast (4.5:1)', low.length ? 'inferred' : 'found', low.length ? `${low.length} pair(s) below 4.5:1 before adjustment: ${low.map((c) => `${c.fg} on ${c.bg} ${c.ratio}:1`).join('; ')}` : `${(mapping.contrast || []).length} pair(s) checked`, low.length ? 'the contrast decisions fix them; keep the brand color where it is only used for large text' : '');
 }
 

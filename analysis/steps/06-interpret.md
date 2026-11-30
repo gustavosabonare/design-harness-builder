@@ -67,7 +67,7 @@ In one line: <direction sentence>
 |---|---|---|---|
 
 ## Gaps
-<facts that are missing (e.g. no form captured, hover states unknown). Never fill a gap with a guess here.>
+<facts that are missing (e.g. a dark mode seen in the CSS is never measured: write it here so step 10 handles it) (e.g. no form captured, hover states unknown). Never fill a gap with a guess here.>
 ```
 
 ## Do not

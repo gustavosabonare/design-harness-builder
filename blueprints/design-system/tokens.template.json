@@ -1,5 +1,6 @@
 {
-  "$description": "MODEL: replace every {{...}}. Names come from the contract (core/token-contract.md). Do not rename keys; put brand-only values under the brand group.",
+  "$description": "MODEL: replace every {{...}}. Names come from the contract (core/token-contract.md). Do not rename keys; put brand-only values under the brand group. Values here are the DEFAULT color mode; other modes go in modes/<mode>.json (blueprint: modes/mode.template.json). Set modes.default to the mode of the values below (light or dark).",
+  "$extensions": { "modes": { "default": "light", "follow-system": false } },
   "color": {
     "background":           { "$type": "color", "$value": "{{HEX}}", "$description": "Page background" },
     "foreground":           { "$type": "color", "$value": "{{HEX}}", "$description": "Main text" },
