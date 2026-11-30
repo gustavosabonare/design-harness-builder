@@ -1,0 +1,51 @@
+{
+  "$description": "MODEL: replace every {{...}}. Names come from the contract (core/token-contract.md). Do not rename keys; put brand-only values under the brand group.",
+  "color": {
+    "background":           { "$type": "color", "$value": "{{HEX}}", "$description": "Page background" },
+    "foreground":           { "$type": "color", "$value": "{{HEX}}", "$description": "Main text" },
+    "card":                 { "$type": "color", "$value": "{{HEX}}" },
+    "card-foreground":      { "$type": "color", "$value": "{{HEX}}" },
+    "popover":              { "$type": "color", "$value": "{{HEX}}" },
+    "popover-foreground":   { "$type": "color", "$value": "{{HEX}}" },
+    "primary":              { "$type": "color", "$value": "{{HEX}}", "$description": "Main CTA" },
+    "primary-foreground":   { "$type": "color", "$value": "{{HEX}}" },
+    "secondary":            { "$type": "color", "$value": "{{HEX}}" },
+    "secondary-foreground": { "$type": "color", "$value": "{{HEX}}" },
+    "muted":                { "$type": "color", "$value": "{{HEX}}" },
+    "muted-foreground":     { "$type": "color", "$value": "{{HEX}}" },
+    "accent":               { "$type": "color", "$value": "{{HEX}}" },
+    "accent-foreground":    { "$type": "color", "$value": "{{HEX}}" },
+    "destructive":          { "$type": "color", "$value": "{{HEX}}" },
+    "border":               { "$type": "color", "$value": "{{HEX}}" },
+    "input":                { "$type": "color", "$value": "{{HEX}}" },
+    "ring":                 { "$type": "color", "$value": "{{HEX}}" }
+  },
+  "font": {
+    "display": { "$type": "fontFamily", "$value": ["{{DISPLAY_FONT}}", "sans-serif"] },
+    "body":    { "$type": "fontFamily", "$value": ["{{BODY_FONT}}", "sans-serif"] }
+  },
+  "radius": {
+    "base":    { "$type": "dimension", "$value": "{{PX}}" },
+    "control": { "$type": "dimension", "$value": "{{PX}}" },
+    "card":    { "$type": "dimension", "$value": "{{PX}}" }
+  },
+  "type": {
+    "display-xl": { "size": { "$type": "dimension", "$value": "{{REM}}" }, "line-height": { "$type": "number", "$value": "{{N}}" }, "tracking": { "$type": "dimension", "$value": "{{EM}}" }, "weight": { "$type": "fontWeight", "$value": "{{N}}" } },
+    "display":    { "size": { "$type": "dimension", "$value": "{{REM}}" }, "line-height": { "$type": "number", "$value": "{{N}}" }, "tracking": { "$type": "dimension", "$value": "{{EM}}" }, "weight": { "$type": "fontWeight", "$value": "{{N}}" } },
+    "heading":    { "size": { "$type": "dimension", "$value": "{{REM}}" }, "line-height": { "$type": "number", "$value": "{{N}}" }, "tracking": { "$type": "dimension", "$value": "{{EM}}" }, "weight": { "$type": "fontWeight", "$value": "{{N}}" } },
+    "subheading": { "size": { "$type": "dimension", "$value": "{{REM}}" }, "line-height": { "$type": "number", "$value": "{{N}}" }, "tracking": { "$type": "dimension", "$value": "{{EM}}" }, "weight": { "$type": "fontWeight", "$value": "{{N}}" } },
+    "body":       { "size": { "$type": "dimension", "$value": "{{REM}}" }, "line-height": { "$type": "number", "$value": "{{N}}" }, "tracking": { "$type": "dimension", "$value": "{{EM}}" }, "weight": { "$type": "fontWeight", "$value": "{{N}}" } },
+    "caption":    { "size": { "$type": "dimension", "$value": "{{REM}}" }, "line-height": { "$type": "number", "$value": "{{N}}" }, "tracking": { "$type": "dimension", "$value": "{{EM}}" }, "weight": { "$type": "fontWeight", "$value": "{{N}}" } }
+  },
+  "space": {
+    "unit": { "$type": "dimension", "$value": "{{PX}}" }
+  },
+  "motion": {
+    "duration-fast": { "$type": "duration", "$value": "{{MS}}" },
+    "duration-base": { "$type": "duration", "$value": "{{MS}}" },
+    "ease-standard": { "$type": "cubicBezier", "$value": "{{CUBIC_BEZIER}}" }
+  },
+  "brand": {
+    "$description": "OPTIONAL: layer C, brand-only values. Delete the group if unused."
+  }
+}

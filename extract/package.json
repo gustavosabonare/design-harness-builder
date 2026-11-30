@@ -1,0 +1,12 @@
+{
+  "name": "design-harness-extract",
+  "private": true,
+  "type": "module",
+  "description": "Website -> design system harness extraction. Only capture.mjs needs a dependency (Playwright); every other script is plain Node 20+.",
+  "scripts": {
+    "selftest": "node selftest.mjs"
+  },
+  "dependencies": {
+    "playwright": "^1.48.0"
+  }
+}

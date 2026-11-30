@@ -1,0 +1,6 @@
+{
+  "$description": "MODEL: overrides for one portal, merged over the design system's tokens.json at build time (a leaf here replaces the same leaf there). Only list what changes or is added. Names follow core/token-contract.md. Delete every group you do not use; an empty file ({}) is valid.",
+  "type": {
+    "body": { "size": { "$type": "dimension", "$value": "{{e.g. 0.875rem for a slim portal}}" } }
+  }
+}

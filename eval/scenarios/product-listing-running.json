@@ -1,0 +1,15 @@
+{
+  "id": "product-listing-running",
+  "description": "Product listing with filters and sorting. Uses the product-listing template.",
+  "harness": "acme-store-react",
+  "template": "product-listing",
+  "prompt": "Create the \"Running shoes\" product listing page with filters and sorting, using sample products.",
+  "extra_without_harness": "Use the brand's visual style.",
+  "expected": [
+    "Title bar with result count and sorting",
+    "Filters in a column on desktop and in a panel on mobile",
+    "Grid of product cards with price and sale price",
+    "Loading, empty and error states"
+  ],
+  "brand_assets": []
+}

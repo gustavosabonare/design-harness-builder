@@ -1,0 +1,9 @@
+{
+  "id": "codex",
+  "type": "cli",
+  "description": "OpenAI Codex CLI in exec mode. The prompt goes through stdin ('-').",
+  "command": ["codex", "exec", "--full-auto", "--skip-git-repo-check", "-"],
+  "model_args": ["-m", "{model}"],
+  "input": "stdin",
+  "timeout_min": 25
+}

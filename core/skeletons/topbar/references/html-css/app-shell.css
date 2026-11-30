@@ -1,0 +1,28 @@
+/* html-css stack reference: generic "topbar" skeleton styles. Copy into styles/app-shell.css. Tokens only. */
+.app-shell { display: flex; flex-direction: column; min-height: 100svh; }
+.app-shell > main { flex: 1; }
+
+.app-topbar { position: sticky; top: 0; z-index: 40; background: var(--color-background); border-bottom: 1px solid var(--color-border); }
+.app-topbar__inner { height: var(--space-16); display: flex; align-items: center; gap: var(--space-4); }
+.app-brand { text-decoration: none; flex-shrink: 0; }
+.app-nav { display: none; flex: 1; justify-content: center; gap: var(--space-6); }
+.app-nav a, .app-menu__nav a, .app-footer a { text-decoration: none; }
+.app-nav a:hover, .app-footer a:hover { color: var(--color-muted-foreground); }
+.app-nav a[aria-current="page"], .app-menu__nav a[aria-current="page"] { text-decoration: underline; text-underline-offset: var(--space-2); }
+.app-actions { margin-left: auto; display: flex; align-items: center; gap: var(--space-2); }
+
+.app-menu__close { display: flex; justify-content: flex-end; }
+.app-menu__nav { margin-top: var(--space-4); display: grid; gap: var(--space-4); }
+
+.app-footer { border-top: 1px solid var(--color-border); padding-block: var(--space-12); }
+.app-footer__cols { display: grid; gap: var(--space-8); }
+.app-footer__cols > div { display: grid; align-content: start; gap: var(--space-3); }
+.app-footer__sep { margin-block: var(--space-8); }
+
+@media (min-width: 768px) {
+  .app-footer__cols { grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-unit) * 40), 1fr)); }
+}
+@media (min-width: 1024px) {
+  .app-nav { display: flex; }
+  .app-only-mobile { display: none; }
+}

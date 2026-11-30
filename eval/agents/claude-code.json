@@ -1,0 +1,9 @@
+{
+  "id": "claude-code",
+  "type": "cli",
+  "description": "Claude Code in non-interactive mode. The prompt goes through stdin.",
+  "command": ["claude","-p", "--output-format", "json", "--permission-mode", "acceptEdits", "--allowedTools", "Read,Edit,Write,Glob,Grep,Bash(npm run build),Bash(npx tsc:*)"],
+  "model_args": ["--model", "{model}"],
+  "input": "stdin",
+  "timeout_min": 25
+}

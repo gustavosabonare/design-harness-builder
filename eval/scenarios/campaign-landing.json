@@ -1,0 +1,14 @@
+{
+  "id": "campaign-landing",
+  "description": "Page without a template: tests brand + craft alone.",
+  "harness": "acme-store-react",
+  "template": null,
+  "prompt": "Create a campaign landing page for the launch of the Pace Run 3 shoe.",
+  "extra_without_harness": "Use the brand's visual style.",
+  "expected": [
+    "Hero with a dominant photo and a short uppercase headline",
+    "Clear main CTA",
+    "Sections with varied rhythm, not the hero + 3 feature cards pattern"
+  ],
+  "brand_assets": []
+}

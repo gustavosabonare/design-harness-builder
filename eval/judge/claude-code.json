@@ -1,0 +1,5 @@
+{
+  "id": "claude-code",
+  "description": "Visual judge with Claude Code. Reads screenshots, code and the reference DESIGN.md and returns rubric scores.",
+  "command": ["claude", "-p", "--output-format", "json", "--allowedTools", "Read,Glob,Grep", "--add-dir", "{root}/dist"]
+}

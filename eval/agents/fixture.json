@@ -1,0 +1,6 @@
+{
+  "id": "fixture",
+  "type": "copy",
+  "description": "Uses no AI. Copies ready-made pages from eval/fixtures/<variant>/ to test the eval pipeline.",
+  "from": "fixtures/{variant}"
+}

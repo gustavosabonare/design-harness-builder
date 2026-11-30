@@ -1,0 +1,32 @@
+{
+  "version": "0.1.0",
+  "required": [
+    "color.background", "color.foreground",
+    "color.card", "color.card-foreground",
+    "color.popover", "color.popover-foreground",
+    "color.primary", "color.primary-foreground",
+    "color.secondary", "color.secondary-foreground",
+    "color.muted", "color.muted-foreground",
+    "color.accent", "color.accent-foreground",
+    "color.destructive",
+    "color.border", "color.input", "color.ring",
+    "font.display", "font.body",
+    "radius.base", "radius.control", "radius.card",
+    "type.display-xl.size", "type.display-xl.line-height", "type.display-xl.tracking", "type.display-xl.weight",
+    "type.display.size", "type.display.line-height", "type.display.tracking", "type.display.weight",
+    "type.heading.size", "type.heading.line-height", "type.heading.tracking", "type.heading.weight",
+    "type.subheading.size", "type.subheading.line-height", "type.subheading.tracking", "type.subheading.weight",
+    "type.body.size", "type.body.line-height", "type.body.tracking", "type.body.weight",
+    "type.caption.size", "type.caption.line-height", "type.caption.tracking", "type.caption.weight",
+    "space.unit",
+    "motion.duration-fast", "motion.duration-base", "motion.ease-standard"
+  ],
+  "optional": [
+    "color.success", "color.warning", "color.info",
+    "color.sale", "color.highlight", "color.overlay",
+    "font.mono",
+    "shadow.sm", "shadow.md",
+    "layout.max-width", "layout.gutter"
+  ],
+  "brand_prefix": "brand."
+}

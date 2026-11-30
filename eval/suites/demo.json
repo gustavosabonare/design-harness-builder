@@ -1,0 +1,9 @@
+{
+  "name": "demo",
+  "description": "Tests the pipeline without AI: 'with' gets a good page and 'without' a page with the typical flaws.",
+  "scenarios": ["product-listing-running"],
+  "variants": ["with", "without"],
+  "agents": [{ "id": "fixture" }],
+  "repeats": 2,
+  "parallel": 2
+}

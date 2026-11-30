@@ -1,0 +1,12 @@
+{
+  "$comment": "MODEL: one file per harness at design-systems/<ds>/harnesses/<id>.json. A harness picks one portal of its design system, one stack from core/stacks, the skeletons (page shells) and the page templates to include.",
+  "id": "{{HARNESS_ID}}",
+  "name": "{{HARNESS_NAME}}",
+  "version": "0.1.0",
+  "design_system": "{{DESIGN_SYSTEM_ID}}",
+  "portal": "{{PORTAL_ID}}",
+  "stack": "{{ID_IN_core/stacks}}",
+  "skeletons": ["{{SKELETON_ID: the first is the default; looked up in the portal, then the design system, then core/skeletons (e.g. topbar, sidebar-topbar)}}"],
+  "templates": ["{{TEMPLATE_ID: looked up in the portal, then the design system, then core/templates}}"],
+  "bridges": ["claude", "cursor", "gemini"]
+}

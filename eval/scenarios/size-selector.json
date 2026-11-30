@@ -1,0 +1,14 @@
+{
+  "id": "size-selector",
+  "description": "Isolated component: tests the stack skill.",
+  "harness": "acme-store-react",
+  "template": null,
+  "prompt": "Create a shoe size selector (US 6 to 13, half sizes included) with sold-out sizes disabled, and show it on a simple product detail page.",
+  "extra_without_harness": "Use the brand's visual style.",
+  "expected": [
+    "Uses shadcn ToggleGroup or RadioGroup, not loose buttons",
+    "Sold-out sizes disabled and announced to screen readers",
+    "Visible focus and keyboard navigation"
+  ],
+  "brand_assets": []
+}

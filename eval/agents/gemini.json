@@ -1,0 +1,9 @@
+{
+  "id": "gemini",
+  "type": "cli",
+  "description": "Gemini CLI in non-interactive mode. The prompt goes through stdin.",
+  "command": ["gemini", "--yolo"],
+  "model_args": ["-m", "{model}"],
+  "input": "stdin",
+  "timeout_min": 25
+}

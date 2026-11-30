@@ -1,0 +1,59 @@
+#!/usr/bin/env node
+// Self-test of the extraction pipeline: runs steps 1-7 on every fixture site in extract/test/sites/<id>/
+// inside a temporary copy of the repository and checks the tokens listed in its expect.json.
+// The fixtures are deliberately different archetypes (dark institutional, light store, dense news), so a rule
+// tuned for one kind of site that breaks another is caught. Needs Playwright (see PROCEDURE.md, step 2).
+// Usage: node extract/selftest.mjs [--site=<id>] [--print]   (--print dumps every token, to write a new expect.json)
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { pathToFileURL, fileURLToPath } from 'node:url';
+
+const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const opt = Object.fromEntries(process.argv.slice(2).filter((a) => a.startsWith('--')).map((a) => { const [k, v] = a.slice(2).split('='); return [k, v ?? true]; }));
+const SITES = path.join(REPO, 'extract', 'test', 'sites');
+const ids = fs.readdirSync(SITES).filter((d) => fs.existsSync(path.join(SITES, d, 'expect.json')) || opt.site === d).filter((d) => !opt.site || d === opt.site);
+if (!ids.length) { console.error('no fixture found in extract/test/sites/'); process.exit(1); }
+
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'harness-extract-'));
+for (const d of ['core', 'scripts', 'extract']) fs.cpSync(path.join(REPO, d), path.join(tmp, d), { recursive: true, filter: (s) => !s.includes('node_modules') });
+const env = { ...process.env, HARNESS_ROOT: tmp, NODE_PATH: [path.join(REPO, 'extract', 'node_modules'), process.env.NODE_PATH].filter(Boolean).join(path.delimiter) };
+const run = (script, ...a) => {
+  try { return execFileSync(process.execPath, [path.join(REPO, 'extract', script), ...a], { env, encoding: 'utf8' }); }
+  catch (e) { if (script === 'check.mjs') return e.stdout; console.error(e.stdout, e.stderr); throw new Error(`${script} failed`); }
+};
+const flat = (o, pre = '', out = {}) => { for (const [k, v] of Object.entries(o)) { if (k.startsWith('$')) continue; if (v && typeof v === 'object' && '$value' in v) out[pre + k] = typeof v.$value === 'object' ? JSON.stringify(v.$value) : v.$value; else if (v && typeof v === 'object') flat(v, `${pre}${k}.`, out); } return out; };
+
+let failed = 0, checked = 0;
+for (const id of ids) {
+  const ex = fs.existsSync(path.join(SITES, id, 'expect.json')) ? JSON.parse(fs.readFileSync(path.join(SITES, id, 'expect.json'), 'utf8')) : { tokens: {} };
+  const ds = `fx-${id}`;
+  run('new.mjs', ds, pathToFileURL(path.join(SITES, id, 'index.html')).href, `--name=${ex.name || id}`, `--portal=${ex.portal || 'main'}`, `--portal-type=${ex.portal_type || 'institutional'}`);
+  run('capture.mjs', ds, '--no-screenshots');
+  run('analyze.mjs', ds);
+  run('map.mjs', ds);
+  if (ex.decisions) { // answer decisions the way step 5 would, then re-map
+    const f = path.join(tmp, 'design-systems', ds, '_extraction', 'decisions.json');
+    const d = JSON.parse(fs.readFileSync(f, 'utf8'));
+    for (const q of d.decisions) if (ex.decisions[q.id]) Object.assign(q, ex.decisions[q.id]);
+    fs.writeFileSync(f, JSON.stringify(d, null, 2));
+    run('map.mjs', ds);
+  }
+  run('scaffold.mjs', ds, '--stacks=react-shadcn-tailwind,html-css');
+  const check = run('check.mjs', ds);
+  const tokens = flat(JSON.parse(fs.readFileSync(path.join(tmp, 'design-systems', ds, 'tokens.json'), 'utf8')));
+  if (opt.print) console.log(`--- ${id}\n${JSON.stringify(tokens, null, 1)}`);
+  let bad = 0;
+  for (const [k, v] of Object.entries(ex.tokens)) {
+    checked++;
+    const got = v === null ? (k in tokens ? tokens[k] : null) : tokens[k];
+    if (got !== v) { bad++; console.log(`FAIL ${id} ${k}: expected ${JSON.stringify(v)}, got ${JSON.stringify(got)}`); }
+  }
+  for (const re of ex.check_lists || []) { checked++; if (!new RegExp(re).test(check)) { bad++; console.log(`FAIL ${id} check.mjs output does not match /${re}/`); } }
+  console.log(`${bad ? 'FAIL' : 'ok  '} ${id}: ${Object.keys(ex.tokens).length - bad}/${Object.keys(ex.tokens).length} tokens`);
+  failed += bad;
+}
+console.log(failed ? `\n${failed} of ${checked} check(s) failed (workspace kept at ${tmp})` : `\nselftest ok: ${checked} checks on ${ids.length} fixture(s).`);
+if (!failed) fs.rmSync(tmp, { recursive: true, force: true });
+process.exit(failed ? 1 : 0);

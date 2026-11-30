@@ -1,0 +1,121 @@
+# Design Harness Builder
+
+A structure for building **design harnesses**: packages of instructions, tokens and skills that teach an AI to generate web pages with the right identity and components, the same way every time.
+
+## Layout
+
+```
+core/                 Shared by every design system. Names no brand.
+  blueprints/         Templates with {{...}} fields for each piece below
+  token-contract.*    Token names every design system must use
+  craft/              Universal quality, anti-AI-slop and accessibility rules (+ review skill)
+  ux/                 Universal UX rules, one file per topic (forms, states, navigation, data...) -> `ux` skill
+  stacks/<stack>/     How to implement in one technology (STACK.md skill + generator.mjs):
+                      react-shadcn-tailwind, html-css (plain HTML prototypes)
+  components/<id>/    Baseline component guidelines (COMPONENT.md: button, form, card), stack-agnostic
+  skeletons/          Generic page shells (topbar, sidebar-topbar), each with React and HTML references
+  templates/          Page templates that work with any design system (optional)
+  output/             AGENTS.md template and tool bridges (Claude Code, Cursor, Gemini CLI)
+
+design-systems/<ds>/  Everything that belongs to ONE design system
+  DESIGN.md           Identity and base rules (Google DESIGN.md format)
+  tokens.json         Base token values (DTCG, contract names)
+  ASSUMPTIONS.md      Where each value came from (not shipped)
+  components/<id>/    Component guidelines (COMPONENT.md: when to use, variants, states, content, a11y)
+  ux/<topic>.md       UX differences or extra topics for this design system (optional)
+  references/<stack>/ Component examples for this design system, one folder per stack
+  skeletons/          Page shells shared by the portals of this design system (optional)
+  templates/          Page templates for any portal of this design system
+  portals/<portal>/   One product/portal that uses the design system
+    PRODUCT.md        Audience, tone of voice, sample content
+    tokens.json       Only the overrides (e.g. a "slim" or "large" scale)
+    RULES.md          Only the rules that change vs DESIGN.md
+    components/<id>/  Portal-only component guidelines (or portal rules for a DS component)
+    skeletons/<id>/   The portal shell: SKELETON.md + references/<stack>/ shell component
+    references/<stack>/, templates/   Portal-only components and page templates
+  harnesses/<id>.json Picks design system + portal + stack + skeletons + templates
+  _extraction/        What the extraction pipeline captured and decided for this design system (not shipped)
+
+scripts/build.mjs     Builds a harness into dist/<id>/
+extract/              Website -> design system pipeline (capture, analyze, map, scaffold, check); see extract/PROCEDURE.md
+dist/                 GENERATED, not versioned. Copy dist/<id>/ into the app repository.
+eval/                 Runs isolated page generations with/without a harness and compares them
+test/                 Manual test guide
+```
+
+**Rule of thumb:** if something only makes sense for one design system, it lives in `design-systems/<ds>/`; if only for one portal, in its `portals/<portal>/` folder. `core/` only holds what works for everyone.
+
+## How a harness is assembled
+
+The build merges three layers, from shared to specific: `core/` → `design-systems/<ds>/` → `portals/<portal>/`.
+
+- **Tokens:** the portal's `tokens.json` is merged over the design system's (a token in the portal replaces the same token), then validated against the contract.
+- **DESIGN.md:** the design system's `DESIGN.md` plus a final "Portal rules" section built from the portal's `RULES.md`. On conflict, the portal rule wins.
+- **Skeletons:** the page shell (topbar, sidebar, footer and the content slot). Each skeleton in the harness is looked up in the portal, then the design system, then `core/skeletons/`, and becomes a `skeleton-<id>` skill with its shell component for the stack. The first one listed is the default; a template can pick another with `skeleton:` in its frontmatter. Templates only describe the content slot, so every generated page reuses the same navigation instead of inventing one.
+- **Templates:** each template in the harness is looked up in the portal, then the design system, then `core/templates/`.
+- **Component guidelines:** for each component id, `core/components/<extends>` (the baseline it names), then the design system's, then the portal's `COMPONENT.md` are joined into one `.agents/skills/components/<id>.md` (later layer wins), linked to the stack reference with the same file stem. The `components` skill indexes them; AGENTS.md tells the AI that the guideline wins over reference code. `harness.json` lists `components_without_guidelines` and the build prints an `INFO:` line for them. A reference whose first lines say `stack-only` (e.g. an HTML stylesheet layer) is exempt from the per-stack parity check.
+- **Text contrast:** every `<x>-foreground` color is checked on `<x>`, plus muted and error text on the page and card backgrounds and on each brand band tone (`brand.color.<g>-background`/`-card`); alpha colors are composited. Below 4.5:1 the build warns (`--strict` fails); all ratios go to `harness.json` (`contrast`).
+- **Page templates:** the blueprint asks for a **Primary action** section (the one action, always visible and enabled in the first fold) and a **Width (desktop)** column per region, so no band ends as a lone narrow column.
+- **UX topics:** each `core/ux/<topic>.md` is joined with the design system's and the portal's `ux/<topic>.md` (later layer wins; a layer may add new topics) into the `ux` skill: an index with "Read when" per topic plus one file per topic, so the AI only loads what applies. UX is about behavior (tasks, states, flows); look stays in DESIGN.md. Blueprint: `core/blueprints/ux/UX.template.md`.
+- **Component references:** core stack, then design system, then portal; the most specific wins on the same file name.
+- **Missing per-stack references:** if a reference (component or skeleton shell) exists for another stack but not for the harness stack, the build prints `WARN:`, records it in `dist/<id>/harness.json` (`warnings`) and adds a "Missing references for this stack" note to the skill, so the AI builds that piece from the spec instead of guessing. `--strict` turns warnings into errors.
+
+Fixed reading order for the AI: **PRODUCT → DESIGN (+ portal rules) → craft + ux → stack → components → skeleton → template**.
+
+## Creating things
+
+```bash
+# a new design system
+mkdir -p design-systems/acme && cp core/blueprints/design-system/* design-systems/acme/   # drop ".template" and fill {{...}}
+# a new portal of a design system
+mkdir -p design-systems/acme/portals/tech && cp core/blueprints/portal/* design-systems/acme/portals/tech/
+# a portal skeleton (or start from core/skeletons/topbar or sidebar-topbar)
+mkdir -p design-systems/acme/portals/tech/skeletons/tech-shell/references/react-shadcn-tailwind
+cp core/blueprints/skeleton/SKELETON.template.md design-systems/acme/portals/tech/skeletons/tech-shell/SKELETON.md
+# a new harness
+cp core/blueprints/harness.template.json design-systems/acme/harnesses/acme-tech-react.json
+# build (node scripts/build.mjs --list shows every harness)
+node scripts/build.mjs acme-tech-react
+```
+
+The build fails if any `{{...}}` field is left, if a required contract token is missing after the merge, if a token is outside the contract, if a template or skeleton cannot be found, if a skeleton has no shell component for the stack, or if a template asks for a skeleton the harness does not include.
+
+## Creating a design system from a website
+
+Follow [extract/PROCEDURE.md](extract/PROCEDURE.md). Scripts measure and fill everything they can; the LLM only answers the open decisions and writes the judgment fields, each with a fixed checklist ([extract/INTERPRET.md](extract/INTERPRET.md)). Every rule is in [extract/RULES.md](extract/RULES.md).
+
+```bash
+node extract/new.mjs acme https://www.acme.com/ --pages=https://www.acme.com/products/
+node extract/capture.mjs acme      # Playwright; or paste extract/capture.js in a browser (manual path)
+node extract/analyze.mjs acme      # facts -> _extraction/analysis.md
+node extract/map.mjs acme          # token contract draft + decisions.json
+#   step 5: the LLM answers decisions.json (extract/INTERPRET.md), then map.mjs again
+node extract/scaffold.mjs acme --stacks=react-shadcn-tailwind,html-css
+node extract/check.mjs acme        # what is still missing before the build
+```
+
+`node extract/check.mjs <ds> --compare=<other-ds>` measures an extraction against a hand-built design system; `node extract/selftest.mjs` runs the pipeline on a fixture site.
+
+## One design system, several stacks
+
+A design system (and each portal) is written once; stacks are a separate axis. A harness is **design system + portal + stack**, so the same portal can produce several harnesses. Tokens, DESIGN.md, RULES.md, PRODUCT.md, skeleton specs and templates are shared; only the stack skill, the generated files and the `references/<stack>/` folders change.
+
+Keep the references of each stack **structurally identical** (same regions, same items, same names) so a prototype in one stack looks like the product in another. Example: a `store-shell.tsx` and a `store-shell.html` render the same shell.
+
+Typical use: the product is built in a framework, but quick vibe-code prototypes use `html-css`, which needs no build step and still uses the real tokens and the standard header and footer.
+
+### Plugging in a Material UI design system (e.g. "topperson")
+
+1. `core/stacks/react-mui/`: `STACK.md` (closed MUI component list, `sx`/`styled` rules) and `generator.mjs` that turns the contract tokens into `design/theme.ts` (`createTheme` palette, typography, shape, spacing).
+2. `design-systems/topperson/`: DESIGN.md + tokens.json in contract names, as usual.
+3. References per stack: `references/react-mui/*.tsx` and `references/html-css/*.html` (+ `.css`) for the key components, with the same structure.
+4. Skeleton: `portals/<portal>/skeletons/<shell>/` with `SKELETON.md` and `references/react-mui/app-header.tsx` + `references/html-css/<shell>.html`.
+5. Two harnesses: `topperson-<portal>-mui.json` (stack `react-mui`) for product code and `topperson-<portal>-html.json` (stack `html-css`) for prototypes.
+
+## Design systems
+
+This repository ships **no design system**. `design-systems/` is where you add your own (see [Creating things](#creating-things) and [Creating a design system from a website](#creating-a-design-system-from-a-website)). The eval scenarios in `eval/scenarios/` point to an example harness id, `acme-store-react`; change it to a harness you have built.
+
+## License
+
+[MIT](LICENSE)

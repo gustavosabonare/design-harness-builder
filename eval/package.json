@@ -1,0 +1,14 @@
+{
+  "name": "harness-eval",
+  "private": true,
+  "type": "module",
+  "description": "Eval tooling (screenshots and accessibility). The evaluated projects have their own dependencies in base-project.",
+  "scripts": {
+    "setup": "node eval.mjs setup",
+    "demo": "node eval.mjs all demo"
+  },
+  "dependencies": {
+    "axe-core": "4.14.1",
+    "playwright": "1.63.0"
+  }
+}

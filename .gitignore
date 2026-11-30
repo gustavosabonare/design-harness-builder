@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Local scratch
+_to_delete/
+test/
+
+# Extraction raw captures (third-party page snapshots)
+design-systems/*/_extraction/screenshots/
+design-systems/*/_extraction/capture/
+
+# Eval run outputs (default lives outside the repo, just in case)
+harness-eval-runs/
+eval/runs/
+
+# Secrets and local env
+.env
+.env.*
+*.local.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.log
+
+
+# Design systems stay local; only the README is published
+design-systems/*
+!design-systems/README.md

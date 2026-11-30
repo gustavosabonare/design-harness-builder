@@ -1,0 +1,5 @@
+{
+  "id": "manual",
+  "type": "manual",
+  "description": "For tools without a headless mode (Cursor, Windsurf, chats). The script shows the folder and the prompt; you run it in the tool and then call 'evaluate'. Use the 'label' field in the suite to say which tool was used."
+}
