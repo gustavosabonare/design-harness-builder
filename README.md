@@ -40,8 +40,8 @@ design-systems/<ds>/  Everything that belongs to ONE design system
   _extraction/        What the extraction pipeline captured and decided for this design system (not shipped)
 
 scripts/build.mjs     Builds a harness into dist/<id>/
-analysis/             Design system analysis before the harness: steps/, scripts/ (discover, capture, analyze, map,
-                      report, scaffold, check) and RULES.md; see analysis/README.md
+analysis/             Design system analysis before the harness: steps/, scripts/ (discover, scan-repo,
+                      capture, analyze, map, report, scaffold, check) and RULES.md; see analysis/README.md
 dist/                 GENERATED, not versioned. Copy dist/<id>/ into the app repository.
 eval/                 Runs isolated page generations with/without a harness and compares them
 test/                 Manual test guide
@@ -89,11 +89,12 @@ The build fails if any `{{...}}` field is left, if a required contract token is 
 
 ## Analyzing a design system before building its harness
 
-Follow [analysis/README.md](analysis/README.md): twelve steps, one page each in [analysis/steps/](analysis/steps/). Steps 1 to 7 study the brand (find its references, capture the site, find and map the tokens, interpret them) and end with `_extraction/REPORT.md`, a checklist of what was found, inferred or is missing. Steps 8 to 12 write the design system from it and build the harness. Scripts measure and fill everything they can; the agent only searches the web for references, answers the open decisions and writes the judgment fields, each with a fixed checklist. Every rule is in [analysis/RULES.md](analysis/RULES.md).
+Follow [analysis/README.md](analysis/README.md): twelve steps, one page each in [analysis/steps/](analysis/steps/). Steps 1 to 7 study the brand from its live site, a code repository (an application or the design system itself) or both (find its references, scan the repository with a fixed reading budget, capture the rendered pages, find and map the tokens, interpret them) and end with `_extraction/REPORT.md`, a checklist of what was found, inferred or is missing. Steps 8 to 12 write the design system from it and build the harness. Scripts measure and fill everything they can; the agent only searches the web for references, answers the open decisions and writes the judgment fields, each with a fixed checklist. Every rule is in [analysis/RULES.md](analysis/RULES.md).
 
 ```bash
 node analysis/scripts/new.mjs acme https://www.acme.com/ --pages=https://www.acme.com/products/ --name="Acme"
 node analysis/scripts/discover.mjs acme   # references: framework, CSS tokens, Storybook, npm, brand guide; + web searches
+node analysis/scripts/scan-repo.mjs acme  # with --repo=<folder> in the intake: the files worth reading, nothing more
 node analysis/scripts/capture.mjs acme    # Playwright; or paste analysis/scripts/capture.js in a browser (manual path)
 node analysis/scripts/analyze.mjs acme    # facts -> _extraction/analysis.md
 node analysis/scripts/map.mjs acme        # token contract draft + decisions.json

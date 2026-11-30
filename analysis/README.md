@@ -1,11 +1,13 @@
 # Design system analysis
 
-How to study a brand's design system **before** building its harness: find the best references, read the tokens
-from them, interpret what the numbers mean, report what was and was not found, and only then write the design system
+How to study a brand's design system **before** building its harness, from its live site, from a code repository (an
+application that uses the design system, or the design system itself), or both: find the best references, read the
+tokens from them, interpret what the numbers mean, report what was and was not found, and only then write the design system
 folder (`design-systems/<ds>/`) that `scripts/build.mjs` turns into a harness.
 
 Scripts do every step that can be measured. The agent (or a person) does three steps that need judgment, each with a
-closed checklist: searching the web for references (step 2), interpreting the measurements (step 6) and writing the
+closed checklist: searching the web for references (step 2), reading a fixed budget of repository files (step 2b),
+interpreting the measurements (step 6) and writing the
 prose and reference code (step 10). Each step has its own instructions in [steps/](steps/).
 
 Everything a step produces stays in `design-systems/<ds>/_extraction/` (never shipped in a harness), so any run can be
@@ -15,8 +17,9 @@ audited and repeated: same captures in, same drafts out.
 
 | # | Step | Who | Tool | Output in `_extraction/` |
 |---|---|---|---|---|
-| 1 | [Intake](steps/01-intake.md) | script | `node analysis/scripts/new.mjs <ds> <url>` | `intake.json` |
+| 1 | [Intake](steps/01-intake.md) | script | `node analysis/scripts/new.mjs <ds> [<url>] [--repo=<folder>]` | `intake.json` |
 | 2 | [Discover references](steps/02-discover.md) | script + **agent** | `node analysis/scripts/discover.mjs <ds>`, then web searches | `sources.json`, `sources.md` |
+| 2b | [Scan a code repository](steps/02b-repository.md) (when there is one) | script + **agent** | `node analysis/scripts/scan-repo.mjs <ds>`, then read the budget | `repo.json`, `repo.md`, `repo-findings.md` |
 | 3 | [Capture the site](steps/03-capture.md) | script (Playwright) or browser + person | `node analysis/scripts/capture.mjs <ds>` | `capture/*.json`, `screenshots/` |
 | 4 | [Find the tokens](steps/04-analyze.md) | script | `node analysis/scripts/analyze.mjs <ds>` | `analysis.json`, `analysis.md` |
 | 5 | [Map to the token contract](steps/05-map.md) | script | `node analysis/scripts/map.mjs <ds>` | `tokens.draft.json`, `mapping.json`, `decisions.json/.md`, `ASSUMPTIONS.draft.md` |
@@ -33,8 +36,9 @@ found, inferred or is missing. Steps 8 to 12 **build the harness** from it. Re-r
 checklist move.
 
 ```bash
-node analysis/scripts/new.mjs acme https://www.acme.com/ --pages=https://www.acme.com/products/ --name="Acme"
+node analysis/scripts/new.mjs acme https://www.acme.com/ --pages=https://www.acme.com/products/ --name="Acme" [--repo=../acme-web]
 node analysis/scripts/discover.mjs acme    # then run the web searches it lists (step 2)
+node analysis/scripts/scan-repo.mjs acme   # only with --repo in the intake: then read the budget (step 2b)
 node analysis/scripts/capture.mjs acme
 node analysis/scripts/analyze.mjs acme
 node analysis/scripts/map.mjs acme         # step 6: the agent answers decisions.json, then map.mjs again
@@ -47,12 +51,13 @@ node analysis/scripts/check.mjs acme
 
 | Trust | Source | Used for |
 |---|---|---|
-| **A** | The live site as rendered (captures), and code the brand ships: its own token package, its Storybook, the CSS variables of its own stylesheets | Values (colors, sizes, fonts, radius, spacing) |
+| **A** | The live site or the repository as rendered (captures), and code the brand ships: its repository, its own token package, its Storybook, the CSS variables of its own stylesheets | Values (colors, sizes, fonts, radius, spacing), token and component names |
 | **B** | Official documents: the brand's design system site, brand guide, press kit, official Figma | Rules and intent a page cannot show (usage, ratios, voice, logo clear space); names of tokens and components |
 | **C** | Everything else: third-party write-ups, community Figma copies, look-alike packages | Hints of where to look; never a value |
 
-When sources disagree on a value, **the live site wins**, including over the brand brief and over an official document
-(documents go stale; the site is what users see). Record the disagreement in `ASSUMPTIONS.md`. A brief or document wins
+When sources disagree on a value, **the rendered result wins** (the live site, or the repository running locally), including over the brand brief and over an official document
+(documents go stale; the site is what users see). The repository's source files rank just below it: they say what
+the code intends, the render shows what users get. Record the disagreement in `ASSUMPTIONS.md`. A brief or document wins
 only on what a page cannot show.
 
 ## Rules
@@ -75,7 +80,7 @@ analysis/
   README.md        this page: the steps and the rules
   steps/NN-*.md    one page per step: goal, input, tool, what to do, output, done when
   RULES.md         every rule the scripts apply, in plain words
-  scripts/         new, discover, capture (+ capture.js, the in-page snippet), analyze, map, report, scaffold, check,
+  scripts/         new, discover, scan-repo, capture (+ capture.js, the in-page snippet), analyze, map, report, scaffold, check,
                    selftest; lib/ holds the shared helpers (color math, density)
   test/sites/      fixture sites for the self-test (local only)
   package.json     Playwright, the only dependency (capture.mjs)

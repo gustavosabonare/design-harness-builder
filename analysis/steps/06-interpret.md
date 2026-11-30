@@ -18,7 +18,9 @@ inconsistent. If a fact you need is missing, write it under "Gaps" and stop; a p
 6. `design-systems/<ds>/_extraction/sources.md`, and the `notes` of the references marked `used`: what official sources
    say. Use them to settle a decision the measurements leave open (e.g. the brand guide names the secondary color).
    The site still wins on a value it shows; a disagreement goes in the decision's `note`.
-7. `design-systems/<ds>/BRIEF.md` (if present): the brand owner's rules. Same priority: the site wins on values.
+7. `design-systems/<ds>/_extraction/repo-findings.md` (if present, step 2b): what the brand's code says (token names,
+   component variants, written rules). Same priority: the rendered result wins on a value it shows.
+8. `design-systems/<ds>/BRIEF.md` (if present): the brand owner's rules. Same priority: the site wins on values.
 
 ## Do
 

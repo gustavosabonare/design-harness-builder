@@ -29,6 +29,21 @@ Contrast fixes change only the OKLab lightness (hue and chroma kept; chroma redu
 | Trust | **A**: Storybook or code on the brand's own domain, or a brand-named npm package. **B**: any other page on the brand's domain. **B?**: Figma, brand guide or press kit elsewhere. **C**: everything else. The agent may change it after opening the reference. |
 | Re-runs | `status`, `use`, `notes`, `trust` of a reference and `status`, `results`, `notes` of a web search are kept; references and searches the agent added are kept. |
 
+## scan-repo.mjs (step 2b)
+
+| What | Rule |
+|---|---|
+| Walk | Depth ≤ 8, ≤ 30 000 files. Skips dependency, build, cache, coverage, test, snapshot, mock, generated and native-platform folders, hidden folders except `.storybook`, lockfiles, minified files, source maps, `.d.ts`, `*.test.*` and `*.spec.*`. |
+| Sniff | Only text files whose name or extension suggests styles, tokens, theme, layout or docs are opened, first 200 KB only. A file whose first 600 characters say generated / do not edit is marked generated. |
+| Tokens | Style Dictionary or Tokens Studio config (95); `*.tokens.json` or JSON with `$value`/`value` plus `$type`/`type` or color values (80-90); CSS/SCSS/Less with ≥ 20 custom properties (55-85, -20 when generated); ≥ 15 Sass variables (50-75); a JS/TS module in a token-named path with color values (60). A token-named path contains `tokens`, `design-tokens`, `foundations`, `primitives`, `variables`, `palette`, `colors`, `typography` or `spacing`. |
+| Theme | `tailwind.config.*` (90), a CSS `@theme` block (88), `createTheme` / `extendTheme` / `createStitches` / `createGlobalTheme` (80), a `theme` module with colors (70). |
+| Components | A source file (or `index` in a folder) named after a key kind: button, input/text-field, select/dropdown, card, checkbox/radio/switch, modal/dialog, badge/tag/chip. 70 inside a component folder (`components`, `ui`, `primitives`, `atoms`...), else 50, minus 3 per level below 5. Best file per kind only. |
+| Shell | Header/navbar/top-bar, footer, layout/app-shell/sidebar files as above, and the framework's root layout (`app/layout`, `pages/_app`, `App.tsx`, `app.vue`, `layouts/default.vue`: 85). |
+| Stories, docs, logo | Storybook `preview`/`main` (80) and one story per key component (60); Markdown under readme/docs/guidelines/brand/foundations with ≥ 3 mentions of brand, token, color, typography, voice... (30-80); `logo*`/`brand*`/`wordmark*`/`symbol*` SVG (80). |
+| Budget | ≤ 25 files, categories in the order tokens, theme, styles, fonts, components, shell, stories, docs, logo, with caps 8, 3, 2, 2, 6, 3, 2, 3, 1; highest score first, shorter path on a tie. Files over 200 KB are marked "first 200 lines only". |
+| Kind | Design system when 2+ of: a token build tool, 2+ token files, 10+ stories, a package name with design-system/tokens/ui/components, a published library with < 5 routes, and at least as many as the application signals; application when it has 5+ route files, an application framework or a `dev` script. |
+| Re-runs | `status` and `notes` of budget files, and files the agent added (`added: true`), are kept. |
+
 ## capture.js (step 3)
 
 | What | Rule |
@@ -152,6 +167,7 @@ inferred; **low** = derived or default.
 |---|---|
 | Token groups (T1-T10) | Contract required + optional tokens of the group plus any extra token in `mapping.json`. ✅ every token observed, derived or adjusted with medium/high confidence; 🟡 any token is an assumption, a decision or low confidence; ❌ a required token is missing or holds a `{{...}}` placeholder (blocking); ➖ the group has no required token and none was found. |
 | Contrast (T11) | Pairs in `mapping.json` `contrast` below 4.5:1 before adjustment are 🟡 (the contrast decisions fix them). |
+| Repository (S8-S10) | S8 🟡 when a scan limit was hit. S9 ❌ while a budget file is `todo`. S10 ✅ when `repo-findings.md` has its six sections. A written `repo-findings.md` also makes S4 ✅. |
 | Sources (S1-S7) | S1 ✅ when every page × viewport has a capture (blocking when none). S2/S3 ❌/🟡 while a web search or a reference is `todo`. S4 ✅ when a trust-A reference is `used`; 🟡 when only brand-prefixed CSS variables exist. S5 ✅ when a trust-B reference is `used`. S7 🟡 while `BRIEF.md` has `{{...}}` fields. |
 | Interpretation (I1-I14) | From `analysis.json`, `decisions.json` and the six sections of `interpretation.md`. A blocking decision blocks. |
 | Brand rules (R1-R5) | ✅ when a `used` reference lists the matching `use` (`voice`, `rules`) or the matching `BRIEF.md` section (9 voice, 6 imagery, 2 colors, 11 constraints) has no `{{...}}`. R1 ✅ only when `assets.json` says `status: real` and a logo file exists. |

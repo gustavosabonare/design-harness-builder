@@ -43,9 +43,9 @@ section('Sources');
 {
   const pages = intake.pages.length;
   const widths = intake.viewports.length;
-  item('S1', 'Live site captured', captures.length >= pages * widths ? 'found' : captures.length ? 'inferred' : 'missing',
-    captures.length ? `${captures.length} capture(s) of ${pages} page(s) × ${widths} viewport(s) (${intake.source})` : 'no capture yet',
-    captures.length >= pages * widths ? '' : `node analysis/scripts/capture.mjs ${ds}`);
+  item('S1', 'Rendered pages captured (live site, or the repository running locally)', pages && captures.length >= pages * widths ? 'found' : captures.length ? 'inferred' : 'missing',
+    captures.length ? `${captures.length} capture(s) of ${pages} page(s) × ${widths} viewport(s) (${intake.source || 'local pages'})` : pages ? 'no capture yet' : 'no page in intake.json',
+    pages && captures.length >= pages * widths ? '' : pages ? `node analysis/scripts/capture.mjs ${ds}` : 'render the repository (repo.md, "To see it rendered"), add the localhost URLs to intake.json pages, then capture');
   if (!captures.length) block();
   if (!sources) {
     item('S2', 'References searched (design system site, Storybook, packages, brand guide, Figma)', 'missing', 'sources.json does not exist', `node analysis/scripts/discover.mjs ${ds}, then the web searches (step 2)`);
@@ -57,12 +57,26 @@ section('Sources');
     const todoR = refs.filter((r) => r.status === 'todo');
     item('S2', 'Web searches run', todoS.length ? 'missing' : 'found', `${(sources.web_searches || []).length - todoS.length} of ${(sources.web_searches || []).length} done`, todoS.length ? `run: ${todoS.map((s) => `\`${s.query}\``).join(', ')}` : '');
     item('S3', 'References reviewed', todoR.length ? 'inferred' : 'found', `${refs.length} found, ${refs.length - todoR.length} reviewed, ${used.length} used`, todoR.length ? `open and set status on ${todoR.length}: ${todoR.slice(0, 4).map((r) => r.url).join(', ')}${todoR.length > 4 ? ' ...' : ''}` : '');
-    item('S4', 'Code the brand ships (token package, Storybook, own CSS tokens)', byTrust('A').length ? 'found' : (sources.site?.cssVars?.prefixes || []).some((p) => p.looksLikeTokens) ? 'inferred' : 'missing',
-      byTrust('A').length ? byTrust('A').map((r) => r.title || r.url).join('; ') : sources.site?.cssVars?.prefixes?.length ? `no package or Storybook; the site's CSS has ${sources.site.cssVars.total} variables (${sources.site.cssVars.prefixes.slice(0, 3).map((p) => p.prefix).join(', ')}): the capture reads them` : 'none found',
-      byTrust('A').length ? '' : 'nothing to do if the searches came back empty: the measured site is the source');
+    item('S4', 'Code the brand ships (token package, Storybook, own CSS tokens)', byTrust('A').length || fs.existsSync(exDir(ds, 'repo-findings.md')) ? 'found' : (sources.site?.cssVars?.prefixes || []).some((p) => p.looksLikeTokens) ? 'inferred' : 'missing',
+      byTrust('A').length || fs.existsSync(exDir(ds, 'repo-findings.md')) ? [...byTrust('A').map((r) => r.title || r.url), fs.existsSync(exDir(ds, 'repo-findings.md')) && 'the repository (repo-findings.md)'].filter(Boolean).join('; ') : sources.site?.cssVars?.prefixes?.length ? `no package or Storybook; the site's CSS has ${sources.site.cssVars.total} variables (${sources.site.cssVars.prefixes.slice(0, 3).map((p) => p.prefix).join(', ')}): the capture reads them` : 'none found',
+      byTrust('A').length || fs.existsSync(exDir(ds, 'repo-findings.md')) ? '' : 'nothing to do if the searches came back empty: the measured site is the source');
     item('S5', 'Official documents (design system site, brand guide, press kit, Figma)', byTrust('B').length ? 'found' : 'missing', byTrust('B').length ? byTrust('B').map((r) => `${r.kind}: ${r.title || r.url}`).join('; ') : 'none used', byTrust('B').length ? '' : 'ask the brand owner; until then usage rules and voice are assumptions');
     const fw = sources.site?.frameworks || [];
     item('S6', 'UI framework or platform', fw.length || sources.site?.platforms?.length ? 'found' : 'n/a', [...fw.map((f) => f.label), ...(sources.site?.platforms || []).map((p) => p.label)].join('; ') || 'none recognized (hand-written CSS)');
+  }
+  if (intake.repo) {
+    const R = opt(exDir(ds, 'repo.json'));
+    const findings = opt(exDir(ds, 'repo-findings.md'));
+    if (!R) item('S8', 'Repository scanned', 'missing', intake.repo, `node analysis/scripts/scan-repo.mjs ${ds}`);
+    else {
+      const todo = R.budget.filter((b) => b.status === 'todo');
+      const emptyCats = Object.entries(R.candidates).filter(([, v]) => !v.length).map(([k]) => k);
+      item('S8', 'Repository scanned', R.limitHit ? 'inferred' : 'found', `${R.kind}; ${R.stack.join(', ') || 'stack not recognized'}; ${R.counts.files} files${emptyCats.length ? `; nothing found for ${emptyCats.join(', ')}` : ''}${R.limitHit ? `; limit hit (${R.limitHit})` : ''}`, R.limitHit ? 'scan a sub-folder (the package that holds the design system)' : '');
+      item('S9', 'Reading budget read', todo.length ? 'missing' : 'found', `${R.budget.length - todo.length} of ${R.budget.length} file(s) read${R.budget.some((b) => b.added) ? `, ${R.budget.filter((b) => b.added).length} added (one hop)` : ''}`, todo.length ? `read: ${todo.slice(0, 4).map((b) => b.file).join(', ')}${todo.length > 4 ? ' ...' : ''}` : '');
+      const fSecs = ['Tokens', 'Components', 'Shell', 'Assets', 'Rules', 'Not found'];
+      const fEmpty = findings ? fSecs.filter((x) => !mdSection(findings, x)) : fSecs;
+      item('S10', 'Repository findings written (repo-findings.md)', !findings ? 'missing' : fEmpty.length ? 'inferred' : 'found', findings ? (fEmpty.length ? `empty sections: ${fEmpty.join(', ')}` : 'all sections') : 'not written', findings ? '' : 'step 2b: analysis/steps/02b-repository.md');
+    }
   }
   item('S7', 'Brand brief (BRIEF.md)', brief ? (PH.test(brief) ? 'inferred' : 'found') : 'missing', brief ? `design-systems/${ds}/BRIEF.md${PH.test(brief) ? ', some fields still {{...}}' : ''}` : 'no brief',
     brief ? (PH.test(brief) ? 'fill what the site cannot show (sections 6, 9, 10, 11); the site wins where both say something' : '') : 'copy blueprints/design-system/BRIEF.template.md and ask the brand owner for the rules a page cannot show');

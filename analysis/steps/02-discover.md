@@ -59,4 +59,4 @@ Re-running `discover.mjs` keeps every field you wrote.
 
 - No web search and no reference is left with `status: todo` (`report.mjs` lists the ones left).
 
-Next: [step 3, capture](03-capture.md).
+Next: [step 2b, scan a code repository](02b-repository.md) if the intake has one, else [step 3, capture](03-capture.md).
