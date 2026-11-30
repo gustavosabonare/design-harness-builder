@@ -55,6 +55,45 @@ Contrast fixes change only the OKLab lightness (hue and chroma kept; chroma redu
 | Status colors | By CSS variable name (`error|danger|...`, `success|positive`, `warn|attention`, `info|notice`), preferring names with `text/fg/foreground` over `bg/border/surface`; also by hue among colorful palette entries, excluding the primary. |
 | Unexplained colors | Palette entries not within deltaE 2 of any mapped role: brand-only candidates. |
 
+## Density (capture.js `density` block → lib/density.mjs → analyze.mjs)
+
+Density is measured on the rendered page, never guessed from the spacing histogram. Header and footer are excluded and the content region is between them; a `<header>` only counts as the page header when it starts in the top 200px, a `<footer>` only when it starts in the lower half of the page (a header inside a card is content).
+
+**Captured per page and width** (CSS px at that viewport):
+
+| Measure | How |
+|---|---|
+| Ink coverage % | "Ink" = text line boxes (`Range.getClientRects`), media ≥ 16px, fields and buttons. Marked on an 8px grid; % of the content column (where ink sits horizontally) that has ink. Backgrounds and padding count as space; so does hero/backdrop media larger than 35% of a screen. Reported, **not scored** (see below). |
+| Text / actions / media per screen | Characters, links+buttons+fields, media, divided by page height in viewport heights. Also the first-fold counts. |
+| Space between blocks | Runs of empty 8px rows inside the content column; median, p75, p90. p75 is scored (median is usually line/paragraph spacing). |
+| Band padding | For each page band: empty space from its edge to its first/last ink; median of top and bottom. |
+| Card inset | Boxes 120px wide up to 66% of the viewport (up to the viewport minus 16px on narrow viewports, where cards are full width) that paint a surface (own background different from the parent's, shadow, or full border) with ink inside: min(left, bottom) gap to the ink (top skipped: images are often flush; the left gap ignores edge-to-edge media). |
+| Control heights | Median height of button-like elements and of fields. |
+| Row height | Children of `ul/ol/tbody/dl/[role=list]` with ≥ 3 stacked children; median height. Scored only with ≥ 6 rows. |
+| Columns, chars per line, body line height | Most common count of ≥ 2 side-by-side siblings of similar width; median characters per rendered line for texts ≥ 80 chars; line-height ÷ size of the body text style. Reported, only line height is scored. |
+
+**Scale** (fixed and absolute; general UI rules of thumb, not tuned on any design system's data). Each metric scores 1 airy, 2 comfortable, 3 compact, 4 dense:
+
+| Metric | airy | comfortable | compact | dense |
+|---|---|---|---|---|
+| Text per screen | < 500 chars | < 1200 | < 2500 | ≥ 2500 |
+| Actions per screen | < 8 | < 16 | < 30 | ≥ 30 |
+| Space between blocks (p75) | ≥ 120px | ≥ 64px | ≥ 32px | < 32px |
+| Band padding | ≥ 80px | ≥ 48px | ≥ 24px | < 24px |
+| Card inset | ≥ 32px | ≥ 20px | ≥ 12px | < 12px |
+| Button height | ≥ 52px | ≥ 44px | ≥ 36px | < 36px |
+| List/table row height | ≥ 72px | ≥ 56px | ≥ 40px | < 40px |
+| Body line height | ≥ 1.6 | ≥ 1.45 | ≥ 1.3 | < 1.3 |
+
+- **Narrow viewports** (≤ 767px, phones) hold less per screen and use less space for the same design, so their cuts scale: content metrics (text and actions per screen) × 0.4, space metrics (gaps, band padding, card inset) × 0.6; size metrics (button and row height, line height) stay. Without this every site reads one step denser on mobile.
+- **Ink coverage is not scored.** On real pages photos, icons and logos saturate it: in the 2026-11-30 check on three very different sites (an institutional portal, a product site, a news portal) it was 37-54% on every page, so it does not separate a sparse page from a busy one. It stays in the report as context.
+- Page score = mean of the metrics it has (missing ones are left out, never defaulted). Label: < 1.75 airy, < 2.4 comfortable, < 3.1 compact, else dense.
+- Design system score = the same scale on the **median of each raw value** across the captured pages at the widest width; the narrowest width is reported separately (mobile).
+- Pages whose labels differ by 2+ steps → `divergent`: the site has areas of different density (e.g. a marketing home and a dense logged-in area). Scaffold then writes the per-page labels into the portal's RULES.md "Density" and suggests one portal per area.
+- Output: `analysis.density` (values, scores, per page), the "Density" section of analysis.md, the DESIGN.md "Density" line (label + numbers) and the portal RULES.md "Density" section. No tokens: density is described, not tokenized (decision 2026-11-30).
+- Captures made before this block existed have no `density`; analyze says "not measured" and leaves the fields to step 8.
+
+
 ## map.mjs (step 4)
 
 | Token | Rule | Origin |

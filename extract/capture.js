@@ -277,6 +277,138 @@
       cards: c.querySelectorAll('article, li, [class*="card" i]').length, buttons: c.querySelectorAll('button, a[class*="btn" i], a[class*="button" i]').length, forms: c.querySelectorAll('form, input:not([type=hidden])').length, images: c.querySelectorAll('img, picture, video').length };
   }).filter(Boolean).slice(0, 30);
 
+  // ---------- density: how much the page holds, measured on the rendered layout ----------
+  // "Ink" = what the user actually sees as content: text line boxes, media, form controls and buttons.
+  // Backgrounds and padding are space, not ink. All numbers are CSS px at this viewport; no roles are guessed.
+  const density = (() => {
+    const med = (xs) => { const a = xs.filter((x) => Number.isFinite(x)).sort((p, q) => p - q); return a.length ? a[Math.floor((a.length - 1) / 2)] : null; };
+    const pct = (xs, p) => { const a = xs.filter((x) => Number.isFinite(x)).sort((m, n) => m - n); return a.length ? a[Math.min(a.length - 1, Math.floor(p * a.length))] : null; };
+    // the page shell only counts when it sits where a shell sits (a <header> inside a card or band is content)
+    const hdr = header && header.getBoundingClientRect().top + window.scrollY < 200 ? header : null;
+    const ftr = footer && footer.getBoundingClientRect().top + window.scrollY > pageH * 0.5 ? footer : null;
+    const hRect = hdr?.getBoundingClientRect(), fRect = ftr?.getBoundingClientRect();
+    const top0 = hdr && hRect && hRect.height < vh * 0.4 && getComputedStyle(hdr).position !== 'fixed' ? Math.round(hRect.bottom + window.scrollY) : 0;
+    const bottom0 = ftr && fRect && fRect.height > 0 ? Math.round(fRect.top + window.scrollY) : pageH;
+    const H = Math.max(vh, Math.min(bottom0, 30000) - top0);
+    const CELL = 8, cols = Math.ceil(vw / CELL), rows = Math.ceil(H / CELL);
+    const grid = new Uint8Array(cols * rows);
+    const ink = [];
+    const mark = (r) => {
+      const y1 = r.top + window.scrollY - top0, y2 = r.bottom + window.scrollY - top0;
+      if (r.width < 2 || r.height < 2 || y2 <= 0 || y1 >= H || r.right <= 0 || r.left >= vw) return;
+      ink.push({ x1: Math.max(0, r.left), x2: Math.min(vw, r.right), y1: Math.max(0, y1), y2: Math.min(H, y2) });
+      for (let y = Math.max(0, Math.floor(y1 / CELL)); y < Math.min(rows, Math.ceil(y2 / CELL)); y++)
+        for (let x = Math.max(0, Math.floor(r.left / CELL)); x < Math.min(cols, Math.ceil(r.right / CELL)); x++) grid[y * cols + x] = 1;
+    };
+    const inShell = (el) => (hdr && hdr.contains(el)) || (ftr && ftr.contains(el));
+    const range = document.createRange();
+    const lines = []; // [chars, lineCount, fontSize] per text block
+    let chars = 0, ffChars = 0;
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      const t = n.textContent.replace(/\s+/g, ' ').trim();
+      if (t.length < 2) continue;
+      const el = n.parentElement;
+      if (!el || SKIP.has(el.tagName) || inShell(el)) continue;
+      const er = el.getBoundingClientRect();
+      if (!visible(el, er)) continue;
+      range.selectNodeContents(n);
+      const rs = [...range.getClientRects()].filter((r) => r.width >= 2 && r.height >= 2);
+      if (!rs.length) continue;
+      rs.forEach(mark);
+      chars += t.length;
+      if (rs[0].top + window.scrollY - top0 < vh) ffChars += t.length;
+      if (t.length >= 80) lines.push([t.length, new Set(rs.map((r) => Math.round(r.top))).size, parseFloat(getComputedStyle(el).fontSize)]);
+    }
+    const targets = [], media = [], fieldsH = [], buttonsH = [];
+    for (const el of document.body.querySelectorAll('img, picture, video, svg, canvas, input:not([type=hidden]), select, textarea, button, a[href], [role="button"]')) {
+      if (inShell(el)) continue;
+      const r = el.getBoundingClientRect();
+      if (!visible(el, r) || r.width < 4 || r.height < 4) continue;
+      const tag = el.tagName;
+      if (/^(IMG|PICTURE|VIDEO|SVG|CANVAS|svg)$/.test(tag)) { if (r.width >= 16 && r.height >= 16) { media.push(r); if (r.width * r.height <= 0.35 * vw * vh) mark(r); } continue; } // hero/backdrop media (> 35% of a screen) is a backdrop, not ink
+      targets.push(r.top + window.scrollY - top0);
+      if (/^(INPUT|SELECT|TEXTAREA)$/.test(tag)) { fieldsH.push(Math.round(r.height)); mark(r); }
+      else if (isButtonLike(el, getComputedStyle(el))) { buttonsH.push(Math.round(r.height)); mark(r); }
+    }
+    const screens = H / vh;
+    const covered = (y1, y2) => { let c = 0, t = 0; for (let y = Math.floor(y1 / CELL); y < Math.min(rows, Math.ceil(y2 / CELL)); y++) for (let x = 0; x < cols; x++) { t++; c += grid[y * cols + x]; } return t ? c / t : 0; };
+    // the content column: where ink sits horizontally (ignores empty side margins of a centered layout)
+    let xMin = cols, xMax = 0;
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) if (grid[y * cols + x]) { if (x < xMin) xMin = x; if (x > xMax) xMax = x; }
+    const colW = Math.max(1, xMax - xMin + 1);
+    let colCovered = 0; for (let y = 0; y < rows; y++) for (let x = xMin; x <= xMax; x++) colCovered += grid[y * cols + x];
+    // vertical whitespace: runs of empty 8px rows inside the content column
+    const gaps = []; let run = 0;
+    for (let y = 0; y < rows; y++) {
+      let any = 0; for (let x = xMin; x <= xMax; x++) if (grid[y * cols + x]) { any = 1; break; }
+      if (any) { if (run) gaps.push(run * CELL); run = 0; } else run++;
+    }
+    // band padding: empty space between a band's edge and its first/last ink
+    const pads = [];
+    for (const b of bands) {
+      const y1 = b.top - top0, y2 = b.top + b.height - top0;
+      const inside = ink.filter((i) => i.y1 >= y1 - 1 && i.y2 <= y2 + 1);
+      if (inside.length < 2) continue;
+      pads.push(Math.round(Math.min(...inside.map((i) => i.y1)) - y1), Math.round(y2 - Math.max(...inside.map((i) => i.y2))));
+    }
+    // card inset: boxes that paint a surface (own background, border or shadow) with ink inside
+    const insets = []; let cards = 0;
+    for (const el of document.body.querySelectorAll('*')) {
+      if (SKIP.has(el.tagName) || inShell(el)) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width < 120 || r.width > (vw < 768 ? vw - 16 : vw * 0.66) || r.height < 60 || r.height > vh * 1.5) continue;
+      const s = getComputedStyle(el);
+      const own = hex(s.backgroundColor), parentBg = effBg(el.parentElement || el);
+      const surface = (own && own !== parentBg) || (s.boxShadow && s.boxShadow !== 'none') || (parseFloat(s.borderTopWidth) > 0 && parseFloat(s.borderLeftWidth) > 0);
+      if (!surface || !visible(el, r)) continue;
+      const y1 = r.top + window.scrollY - top0, y2 = r.bottom + window.scrollY - top0;
+      const inside = ink.filter((i) => i.y1 >= y1 && i.y2 <= y2 && i.x1 >= r.left && i.x2 <= r.right);
+      if (inside.length < 2) continue;
+      // media flush with the card edge (image on top) is not padding: measure from the sides and the bottom
+      const inner = inside.filter((i) => i.x2 - i.x1 < r.width - 2); // full-width (edge-to-edge) media says nothing about padding
+      const left = Math.min(...(inner.length ? inner : inside).map((i) => i.x1)) - r.left, bottom = y2 - Math.max(...inside.map((i) => i.y2));
+      const v = Math.round(Math.min(left, bottom));
+      if (v >= 0 && v <= 96) { insets.push(v); cards++; }
+      if (cards >= 80) break;
+    }
+    // repeated rows: >= 3 stacked siblings with the same tag and similar height (lists, tables, menus)
+    const rowsH = [];
+    for (const parent of document.body.querySelectorAll('ul, ol, tbody, [role="list"], [role="rowgroup"], dl')) {
+      if (inShell(parent)) continue;
+      const kids = [...parent.children].map((k) => k.getBoundingClientRect()).filter((r) => r.height >= 12 && r.width > 0);
+      if (kids.length < 3) continue;
+      const stacked = kids.every((r, i) => i === 0 || r.top >= kids[i - 1].bottom - 2);
+      if (stacked) kids.forEach((r) => rowsH.push(Math.round(r.height)));
+      if (rowsH.length > 300) break;
+    }
+    // columns: the most common number of side-by-side siblings (>= 2) of similar width
+    const colCounts = [];
+    for (const el of document.body.querySelectorAll('*')) {
+      if (el.children.length < 2 || el.children.length > 12 || inShell(el)) continue;
+      const kr = [...el.children].map((k) => k.getBoundingClientRect()).filter((r) => r.width >= 80 && r.height >= 40);
+      if (kr.length < 2) continue;
+      const sameRow = kr.filter((r) => Math.abs(r.top - kr[0].top) < 4);
+      const ws = sameRow.map((r) => r.width);
+      if (sameRow.length >= 2 && Math.max(...ws) / Math.min(...ws) < 1.3) colCounts.push(sameRow.length);
+    }
+    const bodyLh = [...text.values()].filter((t) => !t.heading && typeof t.lineHeight === 'number' && t.size >= 13 && t.size <= 22).sort((a, b) => b.chars - a.chars)[0];
+    const r1 = (x) => (x == null ? null : Math.round(x * 10) / 10);
+    return {
+      region: { top: top0, height: Math.round(H), screens: r1(screens), contentWidth: colW * CELL },
+      coverage: { page: r1(colCovered / (colW * rows) * 100), firstFold: r1(covered(0, vh) * 100) },
+      perScreen: { chars: Math.round(chars / screens), targets: r1(targets.length / screens), media: r1(media.length / screens) },
+      firstFold: { chars: ffChars, targets: targets.filter((y) => y < vh).length },
+      gaps: { median: med(gaps), p75: pct(gaps, 0.75), p90: pct(gaps, 0.9), count: gaps.length },
+      bandPadding: { median: med(pads), count: pads.length },
+      cardInset: { median: med(insets), count: insets.length },
+      controls: { button: med(buttonsH), field: med(fieldsH) },
+      rows: { median: med(rowsH), count: rowsH.length },
+      columns: { mode: colCounts.length ? +Object.entries(colCounts.reduce((m, c) => ((m[c] = (m[c] || 0) + 1), m), {})).sort((a, b) => b[1] - a[1])[0][0] : null },
+      text: { charsPerLine: med(lines.map(([c, l]) => c / Math.max(1, l))), bodySize: bodyLh?.size ?? null, lineHeightRatio: bodyLh ? Math.round(bodyLh.lineHeight / bodyLh.size * 100) / 100 : null },
+    };
+  })();
+
   // keep only color variables whose value was seen on an element, or whose name says a status/role (keeps output small)
   const seen = new Set();
   for (const m of [text, controls, fields, surfaces, borders]) for (const e of m.values()) for (const k of ['color', 'bg', 'border', 'borderBottom']) if (e[k]) seen.add(e[k]);
@@ -297,5 +429,6 @@
     borders: top(borders, 20), radii: top(radii, 30), shadows: top(shadows, 10), spacing: top(spacing, 40), motion: top(motion, 10), containers: top(containers, 15),
     shell: { header: describe(header), navs, footer: describe(footer) },
     bands,
+    density,
   });
 })();

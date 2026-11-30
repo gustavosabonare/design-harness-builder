@@ -17,7 +17,7 @@ const ids = fs.readdirSync(SITES).filter((d) => fs.existsSync(path.join(SITES, d
 if (!ids.length) { console.error('no fixture found in extract/test/sites/'); process.exit(1); }
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'harness-extract-'));
-for (const d of ['core', 'scripts', 'extract']) fs.cpSync(path.join(REPO, d), path.join(tmp, d), { recursive: true, filter: (s) => !s.includes('node_modules') });
+for (const d of ['core', 'blueprints', 'scripts', 'extract'].filter((d) => fs.existsSync(path.join(REPO, d)))) fs.cpSync(path.join(REPO, d), path.join(tmp, d), { recursive: true, filter: (s) => !s.includes('node_modules') });
 const env = { ...process.env, HARNESS_ROOT: tmp, NODE_PATH: [path.join(REPO, 'extract', 'node_modules'), process.env.NODE_PATH].filter(Boolean).join(path.delimiter) };
 const run = (script, ...a) => {
   try { return execFileSync(process.execPath, [path.join(REPO, 'extract', script), ...a], { env, encoding: 'utf8' }); }
@@ -50,8 +50,16 @@ for (const id of ids) {
     const got = v === null ? (k in tokens ? tokens[k] : null) : tokens[k];
     if (got !== v) { bad++; console.log(`FAIL ${id} ${k}: expected ${JSON.stringify(v)}, got ${JSON.stringify(got)}`); }
   }
+  if (ex.density) {
+    checked++;
+    const an = JSON.parse(fs.readFileSync(path.join(tmp, 'design-systems', ds, '_extraction', 'analysis.json'), 'utf8'));
+    const got = an.density?.wide?.label ?? null;
+    if (got !== ex.density) { bad++; console.log(`FAIL ${id} density: expected ${ex.density}, got ${got} (score ${an.density?.wide?.score})`); }
+    const design = fs.readFileSync(path.join(tmp, 'design-systems', ds, 'DESIGN.md'), 'utf8');
+    checked++; if (/\{\{DENSITY\}\}/.test(design)) { bad++; console.log(`FAIL ${id} DESIGN.md density field not filled`); }
+  }
   for (const re of ex.check_lists || []) { checked++; if (!new RegExp(re).test(check)) { bad++; console.log(`FAIL ${id} check.mjs output does not match /${re}/`); } }
-  console.log(`${bad ? 'FAIL' : 'ok  '} ${id}: ${Object.keys(ex.tokens).length - bad}/${Object.keys(ex.tokens).length} tokens`);
+  console.log(`${bad ? 'FAIL' : 'ok  '} ${id}: ${Object.keys(ex.tokens).length} tokens${ex.density ? `, density ${ex.density}` : ''}${bad ? ` (${bad} failed)` : ''}`);
   failed += bad;
 }
 console.log(failed ? `\n${failed} of ${checked} check(s) failed (workspace kept at ${tmp})` : `\nselftest ok: ${checked} checks on ${ids.length} fixture(s).`);

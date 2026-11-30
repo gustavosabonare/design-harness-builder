@@ -49,7 +49,8 @@ It opens each page at each viewport, scrolls to the end so lazy sections render,
 `capture/<page>@<width>.json` plus a first-fold and a full-page screenshot.
 
 **Manual (no install):** open each page at the viewport width (DevTools device toolbar, or the Claude app's built-in
-browser), scroll to the bottom and back, paste the whole of `extract/capture.js` in the console and save the returned
+browser), wait until the page stops changing (late web components can take a few seconds), scroll to the bottom and
+back, wait again, paste the whole of `extract/capture.js` in the console and save the returned
 string as `capture/<page-slug>@<width>.json` (the slug is in `intake.json`). In Chrome DevTools,
 `copy(<paste capture.js here>)` puts the result in the clipboard. When an agent does this through a browser tool, the
 JSON passes through its context (about 20 KB per capture), so capture the fewest pages that cover the components.

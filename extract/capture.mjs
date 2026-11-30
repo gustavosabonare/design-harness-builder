@@ -34,10 +34,15 @@ try {
       await page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {});
       for (const sel of intake.dismiss || []) await page.locator(sel).first().click({ timeout: 2000 }).catch(() => {});
       // scroll through the page so lazy sections render, then back to the top
+      // and wait until the visible text stops changing (web components and client-side rendering hydrate late;
+      // measuring too early undercounts text and inflates the density "airy" reading)
       await page.evaluate(async () => {
+        const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+        const settle = async () => { let last = -1, same = 0; for (let i = 0; i < 20 && same < 3; i++) { await sleep(500); const n = document.body.innerText.length; same = n === last ? same + 1 : 0; last = n; } };
+        await settle();
         const step = window.innerHeight * 0.8;
-        for (let y = 0; y < document.documentElement.scrollHeight && y < 30000; y += step) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 120)); }
-        window.scrollTo(0, 0); await new Promise((r) => setTimeout(r, 400));
+        for (let y = 0; y < document.documentElement.scrollHeight && y < 30000; y += step) { window.scrollTo(0, y); await sleep(150); }
+        window.scrollTo(0, 0); await settle();
       });
       const json = await page.evaluate(snippet);
       writeFile(out, JSON.stringify(JSON.parse(json), null, 1) + '\n');

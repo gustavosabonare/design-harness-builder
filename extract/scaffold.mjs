@@ -38,6 +38,7 @@ out(D('DESIGN.md'), fill(blueprint('design-system', 'DESIGN.template.md'), {
   BRAND_NAME: intake.name, status: 'approximate',
   FONTS: `${fontLine('display')}; ${fontLine('body')}`,
   LOGO: 'none shipped: write the brand name as text in `font.display`',
+  ...(A.density ? { DENSITY: [A.density.wide.sentence, A.density.narrow ? `Mobile: ${A.density.narrow.sentence}` : null].filter(Boolean).join(' ') } : {}),
 }).replace('{{official|approximate}}', 'approximate'));
 // assets.json: placeholder identity (text logo, open substitute fonts from Google Fonts, Lucide icons)
 const SYSTEM = /^(system-ui|-apple-system|ui-[a-z-]+|sans-serif|serif|monospace|arial|arial narrow|helvetica|helvetica neue|segoe ui|georgia|times new roman|verdana|tahoma|menlo|consolas)$/i;
@@ -135,7 +136,10 @@ extends: form
 // ---------- portal ----------
 const lang = intake.locale || (A.pages.length ? null : null);
 out(PT('PRODUCT.md'), fill(blueprint('portal', 'PRODUCT.template.md'), { PRODUCT_NAME: `${intake.name} ${portal}`, DESIGN_SYSTEM_ID: ds, PORTAL_ID: portal, ...(intake.locale ? { LOCALE: intake.locale } : {}) }));
-out(PT('RULES.md'), fill(blueprint('portal', 'RULES.template.md'), { PORTAL_NAME: `${intake.name} ${portal}` }));
+const densityRules = !A.density ? null : A.density.divergent
+  ? `Measured per page (extract/RULES.md scale): ${A.density.pages.filter((p) => p.width === A.density.wide.width).map((p) => `${p.page} **${p.label}** (${p.score})`).join(', ')}. The pages differ by 2+ steps: split them into portals, or say here which density each page type uses.`
+  : `Same as the design system (measured ${A.density.wide.label} on every captured page).`;
+out(PT('RULES.md'), fill(blueprint('portal', 'RULES.template.md'), { PORTAL_NAME: `${intake.name} ${portal}`, ...(densityRules ? { DENSITY_RULES: densityRules } : {}) }));
 out(PT('tokens.json'), '{}');
 
 // ---------- skeleton ----------

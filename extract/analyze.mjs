@@ -7,6 +7,7 @@
 import path from 'node:path';
 import { args, dsId, exDir, fail, readJSON, writeJSON, writeFile, captureFiles, ROOT } from './lib/common.mjs';
 import { opaque, alpha, over, luminance, contrast, hsl, colorful, deltaE } from './lib/color.mjs';
+import { profile as densityProfile, combine as densityCombine, sentence as densitySentence, LABELS as DENSITY_LABELS } from './lib/density.mjs';
 
 const { pos } = args();
 const ds = dsId(pos, 'analyze.mjs');
@@ -283,6 +284,23 @@ const analysis = {
   shell, bands: bandList.map(({ page, tag, top, height, bg, heading, headingTag, cards, buttons, forms, images }) => ({ page, tag, top, height, bg, tone: toneOf(bg), heading, headingTag, cards, buttons, forms, images })),
   cssVars: { colorCount: Object.keys(varColors).length, total: Math.max(...caps.map((c) => c.vars.total)) },
 };
+// ---------- density (lib/density.mjs; scale in RULES.md) ----------
+{
+  const withD = (cs) => cs.filter((c) => c.density);
+  const pages = withD(caps).map((c) => ({ page: c.file.replace(/\.json$/, ''), width: c.viewport.width, ...densityProfile(c.density, c.viewport.width) }));
+  const wideRaw = withD(wide).length ? densityCombine(withD(wide).map((c) => c.density)) : null;
+  const narrowRaw = N !== W && withD(narrow).length ? densityCombine(withD(narrow).map((c) => c.density)) : null;
+  const wideP = wideRaw ? densityProfile(wideRaw, W) : null;
+  const narrowP = narrowRaw ? densityProfile(narrowRaw, N) : null;
+  const widePages = pages.filter((p) => p.width === W && p.label);
+  const idx = (l) => DENSITY_LABELS.indexOf(l);
+  const spread = widePages.length > 1 ? Math.max(...widePages.map((p) => idx(p.label))) - Math.min(...widePages.map((p) => idx(p.label))) : 0;
+  analysis.density = wideP ? {
+    wide: { width: W, ...wideP, raw: wideRaw, sentence: densitySentence(wideP, wideRaw, W) },
+    narrow: narrowP ? { width: N, ...narrowP, raw: narrowRaw, sentence: densitySentence(narrowP, narrowRaw, N) } : null,
+    pages, divergent: spread >= 2,
+  } : null;
+}
 writeJSON(exDir(ds, 'analysis.json'), analysis);
 
 // ---------- analysis.md ----------
@@ -314,6 +332,15 @@ L.push(`- Spacing values divisible by 2/4/8: ${spacingShares[2]}/${spacingShares
 L.push(`- Container max-width ${maxWidth ?? '-'}px; side padding ${gutterWide ?? '-'}px at ${W}px, ${gutterNarrow ?? '-'}px at ${N}px`);
 L.push(`- Shadows: ${shadows.map((s) => `\`${s.value}\` ×${s.weight}`).join('; ') || 'none'}`);
 L.push(`- Transitions: ${durations.map((d) => `${d.value}ms×${d.weight}`).join(', ') || 'none'}; easing ${easing ?? '-'}`, '');
+if (analysis.density) {
+  const D = analysis.density;
+  L.push(`## Density`, '', `- Overall: ${D.wide.sentence}`);
+  if (D.narrow) L.push(`- Mobile: ${D.narrow.sentence}`);
+  if (D.divergent) L.push(`- **Pages differ by 2+ steps**: the site has areas with different density. Consider one portal per area, each with its own Density rules.`);
+  L.push('', `| Metric | ${W}px value | Score | ${D.narrow ? `${N}px value | Score |` : ''}`, `|---|---|---|${D.narrow ? '---|---|' : ''}`);
+  for (const [name, m] of Object.entries(D.wide.metrics)) { const n = D.narrow?.metrics[name]; L.push(`| ${name} | ${m.value} ${m.unit} | ${m.score ?? 'not scored'} |${D.narrow ? ` ${n ? `${n.value} ${n.unit}` : '-'} | ${n ? n.score ?? 'not scored' : '-'} |` : ''}`); }
+  L.push('', `Per page: ${D.pages.map((p) => `${p.page} ${p.label ?? '-'} (${p.score ?? '-'})`).join(' · ')}`, '');
+} else L.push(`## Density`, '', `- Not measured: the captures have no \`density\` block (captured before capture.js measured it). Re-capture to get it.`, '');
 L.push(`## Status colors`, '');
 for (const r of Object.keys(statusPatterns)) L.push(`- ${r}: by CSS variable name ${status[r].map((s) => `${s.var}=${sw(s.hex)}`).join(', ') || '-'}; by hue ${hueCands[r].map((h) => sw(h.hex)).join(', ') || '-'}`);
 L.push('', `## Palette (top by usage)`, '', `| Color | Score | Text chars | Surface | Buttons | Borders | CSS variables |`, `|---|---|---|---|---|---|---|`);
