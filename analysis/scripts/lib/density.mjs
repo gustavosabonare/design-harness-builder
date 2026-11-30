@@ -1,4 +1,4 @@
-// Density profile from the captures' `density` blocks (capture.js). Fixed, absolute scale (extract/RULES.md, "density"):
+// Density profile from the captures' `density` blocks (capture.js). Fixed, absolute scale (analysis/RULES.md, "density"):
 // thresholds are general UI rules of thumb, never calibrated on another design system's data.
 // Each metric scores 1 (airy) .. 4 (dense); the page score is the mean of the metrics it has.
 export const LABELS = ['airy', 'comfortable', 'compact', 'dense'];
@@ -75,5 +75,5 @@ export function sentence(p, raw, width) {
   if (m('list/table row height')) bits.push(`list rows ~${Math.round(m('list/table row height').value)}px`);
   if (m('text per screen')) bits.push(`~${Math.round(m('text per screen').value / 50) * 50} characters and ~${Math.round(m('actions per screen')?.value ?? 0)} actions per screen`);
   if (raw?.columns?.mode) bits.push(`grids of ${raw.columns.mode} columns`);
-  return `**${p.label}** (measured at ${width}px, score ${p.score} on the 1-4 scale in extract/RULES.md): ${bits.join(', ')}.`;
+  return `**${p.label}** (measured at ${width}px, score ${p.score} on the 1-4 scale in analysis/RULES.md): ${bits.join(', ')}.`;
 }

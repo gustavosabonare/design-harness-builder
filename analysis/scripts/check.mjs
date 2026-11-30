@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Step 7 (automatic): what is still missing before the design system builds, and where each token came from.
-// Usage: node extract/check.mjs <ds>                 to-do list + token trace (exit 1 while something blocks the build)
-//        node extract/check.mjs <ds> --compare=<ds2>  compare the extracted draft with another design system's tokens.json
+// Step 9 (automatic): what is still missing before the design system builds, and where each token came from.
+// Usage: node analysis/scripts/check.mjs <ds>                 to-do list + token trace (exit 1 while something blocks the build)
+//        node analysis/scripts/check.mjs <ds> --compare=<ds2>  compare the extracted draft with another design system's tokens.json
 //                                                     (used to measure the pipeline against a hand-built design system)
 import fs from 'node:fs';
 import path from 'node:path';

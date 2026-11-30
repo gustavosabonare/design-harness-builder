@@ -40,7 +40,8 @@ design-systems/<ds>/  Everything that belongs to ONE design system
   _extraction/        What the extraction pipeline captured and decided for this design system (not shipped)
 
 scripts/build.mjs     Builds a harness into dist/<id>/
-extract/              Website -> design system pipeline (capture, analyze, map, scaffold, check); see extract/PROCEDURE.md
+analysis/             Design system analysis before the harness: steps/, scripts/ (discover, capture, analyze, map,
+                      report, scaffold, check) and RULES.md; see analysis/README.md
 dist/                 GENERATED, not versioned. Copy dist/<id>/ into the app repository.
 eval/                 Runs isolated page generations with/without a harness and compares them
 test/                 Manual test guide
@@ -70,7 +71,7 @@ Fixed reading order for the AI: **PRODUCT → DESIGN (+ portal rules) → craft 
 ## Creating things
 
 ```bash
-# a new design system: fill BRIEF.md first (with a reference URL, run extract/ too), then the rest from it
+# a new design system: fill BRIEF.md first (with a reference URL, run analysis/ too), then the rest from it
 mkdir -p design-systems/acme && cp blueprints/design-system/* design-systems/acme/   # drop ".template" and fill {{...}}
 # a new portal of a design system
 mkdir -p design-systems/acme/portals/tech && cp blueprints/portal/* design-systems/acme/portals/tech/
@@ -86,21 +87,23 @@ node scripts/build.mjs acme-tech-react
 
 The build fails if any `{{...}}` field is left, if a required contract token is missing after the merge, if a token is outside the contract, if a template or skeleton cannot be found, if a skeleton has no shell for the stack (an HTML one, from which the React one is generated), or if a template asks for a skeleton the harness does not include.
 
-## Creating a design system from a website
+## Analyzing a design system before building its harness
 
-Follow [extract/PROCEDURE.md](extract/PROCEDURE.md). Scripts measure and fill everything they can; the LLM only answers the open decisions and writes the judgment fields, each with a fixed checklist ([extract/INTERPRET.md](extract/INTERPRET.md)). Every rule is in [extract/RULES.md](extract/RULES.md).
+Follow [analysis/README.md](analysis/README.md): twelve steps, one page each in [analysis/steps/](analysis/steps/). Steps 1 to 7 study the brand (find its references, capture the site, find and map the tokens, interpret them) and end with `_extraction/REPORT.md`, a checklist of what was found, inferred or is missing. Steps 8 to 12 write the design system from it and build the harness. Scripts measure and fill everything they can; the agent only searches the web for references, answers the open decisions and writes the judgment fields, each with a fixed checklist. Every rule is in [analysis/RULES.md](analysis/RULES.md).
 
 ```bash
-node extract/new.mjs acme https://www.acme.com/ --pages=https://www.acme.com/products/
-node extract/capture.mjs acme      # Playwright; or paste extract/capture.js in a browser (manual path)
-node extract/analyze.mjs acme      # facts -> _extraction/analysis.md
-node extract/map.mjs acme          # token contract draft + decisions.json
-#   step 5: the LLM answers decisions.json (extract/INTERPRET.md), then map.mjs again
-node extract/scaffold.mjs acme --stacks=react-shadcn-tailwind,html-tailwind
-node extract/check.mjs acme        # what is still missing before the build
+node analysis/scripts/new.mjs acme https://www.acme.com/ --pages=https://www.acme.com/products/ --name="Acme"
+node analysis/scripts/discover.mjs acme   # references: framework, CSS tokens, Storybook, npm, brand guide; + web searches
+node analysis/scripts/capture.mjs acme    # Playwright; or paste analysis/scripts/capture.js in a browser (manual path)
+node analysis/scripts/analyze.mjs acme    # facts -> _extraction/analysis.md
+node analysis/scripts/map.mjs acme        # token contract draft + decisions.json
+#   step 6: the agent answers decisions.json (analysis/steps/06-interpret.md), then map.mjs again
+node analysis/scripts/report.mjs acme     # the checklist -> _extraction/REPORT.md
+node analysis/scripts/scaffold.mjs acme --stacks=react-shadcn-tailwind,html-tailwind
+node analysis/scripts/check.mjs acme      # what is still missing before the build
 ```
 
-`node extract/check.mjs <ds> --compare=<other-ds>` measures an extraction against a hand-built design system; `node extract/selftest.mjs` runs the pipeline on a fixture site.
+`node analysis/scripts/check.mjs <ds> --compare=<other-ds>` measures an extraction against a hand-built design system; `node analysis/scripts/selftest.mjs` runs the pipeline on fixture sites.
 
 ## One design system, several stacks
 

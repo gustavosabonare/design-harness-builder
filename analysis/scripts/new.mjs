@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Step 1 (automatic): starts the extraction workspace of a new design system.
-// Usage: node extract/new.mjs <ds> <home-url> [--pages=<url>,<url>] [--name="Brand name"] [--portal=<id>]
+// Usage: node analysis/scripts/new.mjs <ds> <home-url> [--pages=<url>,<url>] [--name="Brand name"] [--portal=<id>]
 //        [--portal-type=institutional|store|news|app|dashboard] [--viewports=1440,1024,390] [--locale=pt-BR] [--force]
 // Creates design-systems/<ds>/_extraction/intake.json. Edit it to add pages or cookie-banner selectors (dismiss).
 import fs from 'node:fs';
@@ -10,7 +10,7 @@ import { args, dsId, exDir, fail, writeJSON, slugOf, today, ROOT } from './lib/c
 const { pos, opt } = args();
 const ds = dsId(pos, 'new.mjs');
 const home = pos[1];
-if (!home || !/^(https?|file):\/\//.test(home)) fail('pass the site URL. E.g.: node extract/new.mjs acme https://www.acme.com/');
+if (!home || !/^(https?|file):\/\//.test(home)) fail('pass the site URL. E.g.: node analysis/scripts/new.mjs acme https://www.acme.com/');
 const f = exDir(ds, 'intake.json');
 if (fs.existsSync(f) && !opt.force) fail(`${path.relative(ROOT, f)} already exists (use --force to replace it)`);
 
@@ -24,7 +24,7 @@ const pages = urls.map((url) => {
 });
 
 const intake = {
-  $comment: 'Input of the extraction pipeline (extract/PROCEDURE.md). Pages: the home plus 1-3 inner pages that show the main components (product, article, form). dismiss: Playwright selectors clicked before capture (cookie banners).',
+  $comment: 'Input of the extraction pipeline (analysis/README.md). Pages: the home plus 1-3 inner pages that show the main components (product, article, form). dismiss: Playwright selectors clicked before capture (cookie banners).',
   design_system: ds,
   name: opt.name || ds,
   source: home,
@@ -39,4 +39,4 @@ const intake = {
 };
 writeJSON(f, intake);
 console.log(`created ${path.relative(ROOT, f)} with ${pages.length} page(s) x ${intake.viewports.length} viewport(s).`);
-console.log(`Next: node extract/capture.mjs ${ds}   (or the manual capture in extract/PROCEDURE.md)`);
+console.log(`Next: node analysis/scripts/discover.mjs ${ds}   (step 2, analysis/steps/02-discover.md)`);

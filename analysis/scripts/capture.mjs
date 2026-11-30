@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// Step 2 (automatic): opens every page x viewport listed in design-systems/<ds>/_extraction/intake.json with Playwright,
-// runs extract/capture.js in the page and saves capture/<page>@<width>.json plus screenshots/.
-// Usage: node extract/capture.mjs <ds> [--headed] [--no-screenshots]
-// Needs Playwright once: (cd extract && npm install && npx playwright install chromium)
-// No Playwright? Use the manual path in extract/PROCEDURE.md (run capture.js in a browser and save the result).
+// Step 3 (automatic): opens every page x viewport listed in design-systems/<ds>/_extraction/intake.json with Playwright,
+// runs analysis/scripts/capture.js in the page and saves capture/<page>@<width>.json plus screenshots/.
+// Usage: node analysis/scripts/capture.mjs <ds> [--headed] [--no-screenshots]
+// Needs Playwright once: (cd analysis && npm install && npx playwright install chromium)
+// No Playwright? Use the manual path in analysis/steps/03-capture.md (run capture.js in a browser and save the result).
 import fs from 'node:fs';
 import path from 'node:path';
 import { args, dsId, exDir, needIntake, fail, writeFile, P, ROOT } from './lib/common.mjs';
@@ -14,10 +14,10 @@ const intake = needIntake(ds);
 let chromium;
 try { ({ chromium } = await import('playwright')); }
 catch { try { ({ chromium } = (await import('node:module')).createRequire(import.meta.url)('playwright')); } catch {} }
-if (!chromium) { fail('Playwright is not installed. Run: cd extract && npm install && npx playwright install chromium (or follow the manual path in extract/PROCEDURE.md)');
+if (!chromium) { fail('Playwright is not installed. Run: cd analysis && npm install && npx playwright install chromium (or follow the manual path in analysis/steps/03-capture.md)');
 }
 
-const snippet = fs.readFileSync(P('extract', 'capture.js'), 'utf8');
+const snippet = fs.readFileSync(P('analysis', 'scripts', 'capture.js'), 'utf8');
 const launch = { headless: !opt.headed };
 if (process.env.PW_CHROMIUM_PATH) launch.executablePath = process.env.PW_CHROMIUM_PATH;
 const browser = await chromium.launch(launch);
@@ -56,4 +56,4 @@ try {
     await context.close();
   }
 } finally { await browser.close(); }
-console.log(`\n${n} captures. Next: node extract/analyze.mjs ${ds}`);
+console.log(`\n${n} captures. Next: node analysis/scripts/analyze.mjs ${ds}`);

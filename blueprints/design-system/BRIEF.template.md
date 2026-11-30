@@ -21,7 +21,7 @@
 - **When this brief and the references disagree, which wins?** {{site | brief}}
 - Brand guide or Figma, if any: {{link or "none"}}
 
-<!-- With at least one URL, run extract/ (PROCEDURE.md) first: it measures sections 2-5 and 8 from the real pages,
+<!-- With at least one URL, run the analysis (analysis/README.md) first: it measures sections 2-5 and 8 from the real pages,
      and this brief then adds the rules a page cannot show (usage, ratios, voice). -->
 
 ## 2. Colors and their roles (required)

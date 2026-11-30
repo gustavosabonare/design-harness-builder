@@ -1,0 +1,12 @@
+{
+  "name": "design-harness-analysis",
+  "private": true,
+  "type": "module",
+  "description": "Design system analysis (website -> design system). Scripts live in scripts/. Only capture.mjs needs a dependency (Playwright); every other script is plain Node 20+.",
+  "scripts": {
+    "selftest": "node scripts/selftest.mjs"
+  },
+  "dependencies": {
+    "playwright": "^1.48.0"
+  }
+}

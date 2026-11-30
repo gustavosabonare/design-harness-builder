@@ -1,6 +1,6 @@
 // Design capture snippet. Runs INSIDE a web page and returns one JSON string (capture format v1).
 // Deterministic: it only measures what the browser computed; it never guesses roles.
-// Used by: extract/capture.mjs (Playwright) and by hand in any browser console / the built-in browser
+// Used by: analysis/scripts/capture.mjs (Playwright) and by hand in any browser console / the built-in browser
 // ("javascript" tool). Paste the whole file; the last expression is the result.
 // Output is aggregated (identical styles are counted once) so it stays small (~10-30 KB).
 (() => {

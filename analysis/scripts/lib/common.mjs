@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 // HARNESS_ROOT lets selftest.mjs run the pipeline in a throwaway copy of the repository
-export const ROOT = process.env.HARNESS_ROOT ? path.resolve(process.env.HARNESS_ROOT) : path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+export const ROOT = process.env.HARNESS_ROOT ? path.resolve(process.env.HARNESS_ROOT) : path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 export const P = (...p) => path.join(ROOT, ...p);
 export const fail = (msg) => { console.error(`ERROR: ${msg}`); process.exit(1); };
 export const readJSON = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
@@ -23,14 +23,14 @@ export const args = (argv = process.argv.slice(2)) => {
 
 export const dsId = (pos, script) => {
   const id = pos[0];
-  if (!id) fail(`pass the design system id. E.g.: node extract/${script} acme`);
+  if (!id) fail(`pass the design system id. E.g.: node analysis/scripts/${script} acme`);
   if (!/^[a-z0-9][a-z0-9-]*$/.test(id)) fail(`design system id must be kebab-case: "${id}"`);
   return id;
 };
 export const exDir = (ds, ...p) => P('design-systems', ds, '_extraction', ...p);
 export const needIntake = (ds) => {
   const f = exDir(ds, 'intake.json');
-  if (!fs.existsSync(f)) fail(`missing ${path.relative(ROOT, f)}. Run: node extract/new.mjs ${ds} <url>`);
+  if (!fs.existsSync(f)) fail(`missing ${path.relative(ROOT, f)}. Run: node analysis/scripts/new.mjs ${ds} <url>`);
   return readJSON(f);
 };
 export const slugOf = (url) => {
